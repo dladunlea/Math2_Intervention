@@ -23,34 +23,36 @@ const tEq=(a,b)=>a&&b&&(near(a.c,b.c)&&(a.c===0||a.d===b.d));
 /* p1, p2 = the two middle boxes (numbers), c = the last term */
 function combineStep({pre,p1,p2,c,text,ok}){
   const b=p1+p2, two=`${fmtTerm(p1,1)} + ${p2<0?'('+fmtTerm(p2,1)+')':fmtTerm(p2,1)}`;
-  return {text:text||'Combine the two highlighted boxes and write the answer.',
-    small:'Type the middle term with its x, like 5x or −4x.',
+  return {text:text||'<b>Like terms</b> have the same variable and the same exponent. Combine the like terms (the two highlighted areas). Write the polynomial in <b>standard form</b>, with the largest exponent first.',
+    sum:'Combine like terms and write in standard form.', showPrev:true,
+    small:'Type the x in the middle term, like 5x or -4x.',
     tpl:`${pre} = x² + [] + []`, raw:true, ans:[b,c], ansText:[fmtTerm(b,1),N(c)],
-    show:`The middle boxes add to ${two} = ${fmtTerm(b,1)}, and the last term is the bottom-right box, ${N(c)}.`,
+    show:`The like terms are ${two} = ${fmtTerm(b,1)}. The constant is ${N(c)}.`,
     check:v=>{
       const tm=parseTerm(v[0]), tc=parseTerm(v[1]);
-      if(!tm) return {hint:`“${esc(v[0])}” isn’t a term I can read. Type the middle term like 5x or −4x.`};
-      if(!tc) return {hint:`“${esc(v[1])}” isn’t a number I can read. Type the last term like 12 or −21.`};
-      if(tm.d===0&&tc.d===1&&near(tm.c,c)&&near(tc.c,b)) return {hint:'Those are in the wrong order. The x term goes in the middle and the plain number goes last.'};
-      if(tm.d===0) return {hint:near(tm.c,b)?`Include the x. The middle term is an x term: write ${fmtTerm(tm.c,1)}, not just ${N(tm.c)}.`:`The middle term is an x term. Add the two highlighted boxes: ${two}.`};
-      if(tm.d===2) return {hint:'The x² is already written for you. The middle term is the x term.'};
+      if(!tm) return {hint:`“${esc(v[0])}” isn’t a term I can read. Type the middle term like 5x or -4x.`};
+      if(!tc) return {hint:`“${esc(v[1])}” isn’t a number I can read. Type the constant like 12 or -21.`};
+      if(tm.d===0&&tc.d===1&&near(tm.c,c)&&near(tc.c,b)) return {hint:'Standard form goes in order: x², then the x term, then the constant (the number with no variable).'};
+      if(tm.d===0) return {hint:near(tm.c,b)?`Include the variable. Write ${fmtTerm(tm.c,1)}, not just ${N(tm.c)}.`:`The middle term has an x. Combine the like terms: ${two}.`};
+      if(tm.d===2) return {hint:'The x² is already written. The next term has an x.'};
       if(!near(tm.c,b)){
-        if(near(tm.c,c)) return {hint:'The middle term comes from adding the two highlighted boxes, not from the bottom-right box.'};
-        if(near(tm.c,p1)||near(tm.c,p2)) return {hint:`That’s only one of the middle boxes. Add both: ${two}.`};
+        if(near(tm.c,c)) return {hint:'That’s the constant. The middle term comes from combining the like terms.'};
+        if(near(tm.c,p1)||near(tm.c,p2)) return {hint:`That’s only one of the like terms. Add both: ${two}.`};
         if(near(tm.c,-b)) return {hint:`Check the sign. ${two} = ${fmtTerm(b,1)}.`};
-        return {hint:`Add the two highlighted boxes: ${two}.`};
+        return {hint:`Combine the like terms: ${two}.`};
       }
-      if(tc.d!==0) return {hint:'The last term is just a number, with no x.'};
+      if(tc.d!==0) return {hint:'The last term is the constant, a number with no variable.'};
       if(!near(tc.c,c)){
-        if(near(tc.c,-c)) return {hint:`Check the sign of the last term. It’s the bottom-right box: (${N(p1)})(${N(p2)}) = ?`};
-        if(near(tc.c,b)) return {hint:'The last term comes from the bottom-right box, not from adding.'};
-        return {hint:'The last term is the bottom-right box of your table.'};
+        if(near(tc.c,-c)) return {hint:`Check the sign of the constant: (${N(p1)})(${N(p2)}) = ?`};
+        if(near(tc.c,b)) return {hint:'The constant is the bottom-right area. It comes from multiplying, not adding.'};
+        return {hint:'The constant is the area of the bottom-right rectangle.'};
       }
-      return {ok:true,msg:ok||'That’s the full expansion.'};
+      return {ok:true,msg:ok||'That’s the polynomial in standard form.'};
     }};
 }
 function parseNum(s){
   s=String(s).trim().replace(/[−–]/g,'-').replace(/\s+/g,'').replace(/[$,]/g,'').replace(/^\+/,'');
+  s=s.replace(/^[a-z](\([a-z]\))?=/i,'').replace(/^\((.*)\)$/,'$1').replace(/^\+/,'');   /* also reads x=3, (3) and +3 */
   if(s==='') return NaN;
   if(/^-?\d+(\.\d+)?\/-?\d+(\.\d+)?$/.test(s)){const [a,b]=s.split('/').map(Number);return b===0?NaN:a/b}
   if(/^-?(\d+\.?\d*|\.\d+)$/.test(s)) return Number(s);
@@ -99,4 +101,16 @@ const firstQ=n=>{let q=1; for(let k=1;k<n;k++) q+=PAPER[k].length; return q};
 function questionsFor(n,v){
   const at=LETTERS.indexOf(v), r=R(STUDY.sections[n-1].seeds[at]), all=SECTIONS[n].parts.map(p=>p.make(r));
   return PAPER[n].map(([p,types,o={}],i)=>({q:all[p-1][types[at%types.length]-1],p,o,num:firstQ(n)+i}));
+}
+/* A similar problem for the Show me how column: same kind of question, different numbers.
+   It avoids every number set used in versions a to h when it can. */
+function similarTo(n,v,i){
+  const at=LETTERS.indexOf(v), [p,types,o={}]=PAPER[n][i], make=SECTIONS[n].parts[p-1].make, seed=STUDY.sections[n-1].seeds[at];
+  const mine=questionsFor(n,v)[i].q.prompt, taken=new Set([...LETTERS].map(l=>questionsFor(n,l)[i].q.prompt)); let spare=null;
+  for(let k=1;k<200;k++){
+    const s=seed*7+k*101, type=o.mixHow?types[k*(at+1)%types.length]:types[at%types.length], q=make(R(s))[type-1];
+    if(!taken.has(q.prompt)) return q;
+    if(q.prompt!==mine) spare=spare||q;
+  }
+  return spare||make(R(seed+1))[0];
 }
