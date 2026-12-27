@@ -31,35 +31,35 @@ function pairs(r,n,{bothNeg,mixed}={}){
 }
 /* box for multiplying (x + a)(x + b): labels given, student fills the four inside boxes */
 function multBox(a,b){return {type:'box',
-  text:'Fill in the box. Each inside box is its top label × its side label.',
-  small:'Type x² as x^2 or use the x² button.',
-  given:{top0:'x',top1:SG(a),side0:'x',side1:SG(b)},
-  want:{c00:{c:1,d:2},c01:{c:a,d:1},c10:{c:b,d:1},c11:{c:a*b,d:0}},
+  text:'The terms outside the box are the <b>dimensions</b> (length and width) of the rectangles. Multiply length × width to find the <b>area</b> of each one.',
+  sum:'Find the area of each rectangle.',
+  small:'Use the - key for a negative, like -5x.',
+  given:{c00:'x²',top0:'x',top1:SG(a),side0:'x',side1:SG(b)},
+  want:{c01:{c:a,d:1},c10:{c:b,d:1},c11:{c:a*b,d:0}},
   mid:['c01','c10'],
-  hint:(t,bad)=>bad.includes('c11')&&t.c11&&near(t.c11.c,-a*b)?`Bottom right: (${N(a)})(${N(b)}). Check the sign.`
-    :bad.includes('c11')&&t.c11&&near(t.c11.c,a+b)?`Bottom right is ${N(a)} × ${N(b)}, not ${N(a)} + ${N(b)}.`
-    :bad.includes('c00')?'Top left is x × x.'
-    :(bad.includes('c01')||bad.includes('c10'))?'The middle boxes are x times a number, like 3x or −7x.':'',
-  ok:`The highlighted boxes are the middle terms: ${fmtTerm(a,1)} and ${fmtTerm(b,1)}.`,
-  show:`x·x = x², x·(${N(a)}) = ${fmtTerm(a,1)}, (${N(b)})·x = ${fmtTerm(b,1)}, and (${N(a)})(${N(b)}) = ${N(a*b)}.`}}
+  hint:(t,bad)=>bad.includes('c11')&&t.c11&&near(t.c11.c,-a*b)?`Bottom-right area: (${N(a)})(${N(b)}). Check the sign.`
+    :bad.includes('c11')&&t.c11&&near(t.c11.c,a+b)?`Area means multiply. The bottom-right area is ${N(a)} × ${N(b)}, not ${N(a)} + ${N(b)}.`
+    :(bad.includes('c01')||bad.includes('c10'))?'Multiply x by the number. The area has an x in it, like 3x or −7x.':'Area = length × width.',
+  ok:`The highlighted areas, ${fmtTerm(a,1)} and ${fmtTerm(b,1)}, are like terms.`,
+  show:`x · x = x². x · (${N(a)}) = ${fmtTerm(a,1)}. x · (${N(b)}) = ${fmtTerm(b,1)}. (${N(a)})(${N(b)}) = ${N(a*b)}.`}}
 
 const APP={
   title:'Trinomials',
   unit:STUDY.unit,
-  heading:'Multiply binomials and factor trinomials with the box',
-  intro:'Each question starts with a short lesson, then walks you through the problem one step at a time using a box (area model). A wrong answer gets you a hint. Each version has different numbers.',
+  heading:'Expand binomials and factor trinomials with an area model',
   parts:[
   {
     name:'Expand',
-    lesson:`<h2>Multiplying two binomials fills a 2 × 2 box</h2>
-      <p>Put one binomial across the top and the other down the side. Each inside box is its top label times its side label.</p>
+    lesson:`<h2>Multiplying two binomials</h2>
+      <p>A <b>binomial</b> is a polynomial with two terms, like ${M('x + 3')}. To <b>expand</b>, multiply the factors and write the answer without parentheses.</p>
+      <p>To expand ${M('(x + 3)(x − 7)')}, use the factors as the <b>dimensions</b> (length and width) of a large rectangle:</p>
       ${SB(['x','+3','x','−7'],['x²','3x','−7x','−21'])}
       <ol class="worked">
-        <li><b>Fill the boxes.</b> ${M('x·x = x²')}, ${M('x·3 = 3x')}, ${M('−7·x = −7x')}, ${M('−7·3 = −21')}</li>
-        <li><b>Combine the two highlighted boxes.</b> ${M('3x + (−7x) = −4x')}</li>
-        <li><b>Write it out.</b> ${M('(x + 3)(x − 7) = x² − 4x − 21')}</li>
+        <li><b>Find each area.</b> Area = length × width: ${M('x², 3x, −7x, −21')}</li>
+        <li><b>Combine like terms.</b> They have the same variable and the same exponent. ${M('3x + (−7x) = −4x')}</li>
+        <li><b>Write it in standard form,</b> with the largest exponent first. ${M('(x + 3)(x − 7) = x² − 4x − 21')}</li>
       </ol>
-      <p class="tip">The middle term comes from <b>adding</b> the two numbers. The last term comes from <b>multiplying</b> them.</p>`,
+      <p class="tip">The answer is a <b>trinomial</b>, a polynomial with three terms. The last term, −21, is the <b>constant</b>. It has no variable.</p>`,
     make(r){
       return pairs(r,3).map(([a,b])=>({
         label:`Expand ${M(`(${BIN(a)})(${BIN(b)})`)}`,
@@ -73,17 +73,18 @@ const APP={
   },
   {
     name:'Factor',
-    lesson:`<h2>Factoring runs the box backward</h2>
-      <p>To factor ${M('x² − 6x − 16')}, you need two numbers that <b>multiply</b> to the last term and <b>add</b> to the middle number.</p>
+    lesson:`<h2>Factoring a trinomial</h2>
+      <p>A <b>trinomial</b> is a polynomial with three terms. To <b>factor</b> it, write it as a product of its factors. Factoring is the opposite of expanding.</p>
+      <p>In ${M('x² − 6x − 16')}, the <b>coefficient</b> of x is −6 (the number multiplied by x) and the <b>constant</b> is −16 (the number with no variable). Find two numbers that <b>multiply</b> to the constant and <b>add</b> to the coefficient.</p>
       <ol class="worked">
-        <li><b>Multiply to −16, add to −6.</b> Try factor pairs of −16: 1 and −16, 2 and −8, 4 and −4… The pair <b>2 and −8</b> works: ${M('2 × (−8) = −16')} and ${M('2 + (−8) = −6')}.</li>
-        <li><b>Fill the box.</b> x² and −16 go in opposite corners. The two numbers become the middle boxes, 2x and −8x.</li>
+        <li><b>List the factor pairs of −16.</b> A <b>factor pair</b> is two numbers that multiply to −16, like 1 and −16, or 2 and −8. The pair <b>2 and −8</b> works: ${M('2 × (−8) = −16')} and ${M('2 + (−8) = −6')}.</li>
+        <li><b>Fill in the areas.</b> The highlighted areas are 2x and −8x.</li>
       </ol>
       ${SB(['x','+2','x','−8'],['x²','2x','−8x','−16'])}
       <ol class="worked" start="3">
-        <li><b>Read the factors off the outside.</b> ${M('x² − 6x − 16 = (x + 2)(x − 8)')}</li>
+        <li><b>Write the factored form.</b> The dimensions are the factors: ${M('x² − 6x − 16 = (x + 2)(x − 8)')}</li>
       </ol>
-      <p class="tip">Signs: if the last term is negative, one number is positive and one is negative. If it’s positive, both numbers have the same sign as the middle term.</p>`,
+      <p class="tip">Check the sign of the constant. If it’s negative, one number is positive and one is negative. If it’s positive, both numbers have the same sign as the coefficient of x.</p>`,
     make(r){
       const P1=onePair(r,'pos'), P2=onePair(r,'neg',[P1]), P3=onePair(r,'mixed',[P1,P2]);
       return [P1,P2,P3].map(([m,n])=>{const b=m+n,c=m*n;
@@ -93,17 +94,17 @@ const APP={
         prompt:`Factor ${M(TRI(b,c))}`,
         final:`${TRI(b,c)} = (${BIN(m)})(${BIN(n)})`,
         steps:[
-          c<0?{type:'choice', text:`Start with the signs. The last term, ${M(N(c))}, is negative. What does that tell you about the two numbers?`, correct:0, options:[
-              {t:'One is positive and one is negative.', why:'Right. Only a positive times a negative gives a negative.'},
-              {t:'Both are negative.', why:'A negative times a negative is positive, not negative.'},
-              {t:'Both are positive.', why:'A positive times a positive is positive, not negative.'}]}
-            :{type:'choice', text:`Start with the signs. The last term, ${M(N(c))}, is positive, and the middle number is ${M(N(b))}. What does that tell you about the two numbers?`, correct:b<0?1:0, options:[
-              {t:'Both are positive.', why:b<0?`Two positives can’t add up to a negative like ${N(b)}.`:`Right. They multiply to a positive and add to a positive, so both are positive.`},
-              {t:'Both are negative.', why:b<0?`Right. Two negatives multiply to a positive and add to a negative, like ${N(b)}.`:`Two negatives would add up to a negative, but the middle number is ${N(b)}.`},
-              {t:'One is positive and one is negative.', why:'A positive times a negative gives a negative, but the last term is positive.'}]},
-          {text:`List the factor pairs of ${M(Math.abs(c))}. Ignore the signs for now.`, small:'Fill in the partner for each number.',
+          c<0?{type:'choice', text:`You need two numbers that multiply to the <b>constant</b>, ${M(N(c))}. The constant is negative. What are the signs of the two numbers?`, sum:'Find the signs of the two numbers.', correct:0, options:[
+              {t:'One is positive and one is negative.', why:'Right. A positive times a negative is negative.'},
+              {t:'Both are negative.', why:'A negative times a negative is positive. The constant is negative.'},
+              {t:'Both are positive.', why:'A positive times a positive is positive. The constant is negative.'}]}
+            :{type:'choice', text:`You need two numbers that multiply to the <b>constant</b>, ${M(N(c))}, and add to the <b>coefficient</b> of x, ${M(N(b))}. What are the signs of the two numbers?`, sum:'Find the signs of the two numbers.', correct:b<0?1:0, options:[
+              {t:'Both are positive.', why:b<0?`Two positive numbers can’t add up to ${N(b)}.`:`Right. Their product is positive and their sum is positive.`},
+              {t:'Both are negative.', why:b<0?`Right. Two negative numbers have a positive product and a negative sum.`:`Two negative numbers can’t add up to ${N(b)}.`},
+              {t:'One is positive and one is negative.', why:'A positive times a negative is negative. The constant is positive.'}]},
+          {text:`A <b>factor pair</b> is two numbers that multiply to a given number. Complete each factor pair of ${M(Math.abs(c))}.`, sum:`List the factor pairs of ${Math.abs(c)}.`, small:'Don’t worry about negative signs yet.',
            tpl:fpairs.map(([k])=>`${k} × [] = ${Math.abs(c)}`).join('\n'), ans:fpairs.map(([,q])=>q),
-           hint:v=>{const k=fpairs.findIndex(([x,q],j)=>!near(v[j],q)); return k<0?'':`What times ${fpairs[k][0]} makes ${Math.abs(c)}? Divide: ${Math.abs(c)} ÷ ${fpairs[k][0]}.`},
+           hint:v=>{const k=fpairs.findIndex(([x,q],j)=>!near(v[j],q)); return k<0?'':`${fpairs[k][0]} times what number equals ${Math.abs(c)}? Divide: ${Math.abs(c)} ÷ ${fpairs[k][0]}.`},
            ok:'Those are all the factor pairs.'},
           (()=>{
             const lo=Math.min(Math.abs(m),Math.abs(n));
@@ -113,38 +114,38 @@ const APP={
             if(c<0) fpairs.forEach(([x,q])=>{add(x,-q); add(-x,q)});
             else { const sg=b<0?-1:1; fpairs.forEach(([x,q])=>add(sg*x,sg*q)) }
             return {type:'choice', cols:c<0?2:1,
-              text:c<0?`One number is negative, so each factor pair can get its signs two ways. Which pair adds to ${M(N(b))}?`
-                :`Both numbers are ${b<0?'negative':'positive'}, so each pair ${b<0?'gets a minus sign':'stays positive'}. Which pair adds to ${M(N(b))}?`,
-              small:'Every pair on this list multiplies to '+N(c)+'. Only one adds to '+N(b)+'.',
+              text:c<0?`One number is positive and one is negative. Which factor pair adds up to the coefficient of x, ${M(N(b))}?`
+                :`Both numbers are ${b<0?'negative':'positive'}. Which factor pair adds up to the coefficient of x, ${M(N(b))}?`,
+              sum:`Find the factor pair that adds up to ${N(b)}.`, small:`Every pair here multiplies to ${N(c)}.`,
               correct, options:opts};
           })(),
           {type:'box', consistent:true,
-           text:`Fill in the box. x² and ${N(c)} go in opposite corners. Put your pair, ${N(m)} and ${N(n)}, in the middle boxes as x terms. Then fill in the outside labels.`,
-           small:'Each inside box must equal its top label × its side label.',
+           text:`The box shows the trinomial as the area of a large rectangle. Use your factor pair, ${N(m)} and ${N(n)}, to fill in the highlighted areas and the missing dimensions.`,
+           sum:'Find the missing areas and dimensions.', small:'Area = length × width. Type the x in the areas, like 5x.',
            given:{c00:'x²',c11:N(c),top0:'x',side0:'x'},
            want:{c01:{c:m,d:1},c10:{c:n,d:1},top1:{c:m,d:0},side1:{c:n,d:0}},
            groups:[['c01','c10'],['top1','side1']], mid:['c01','c10'],
-           hint:(t,bad)=>(bad.includes('c01')||bad.includes('c10'))?(t.c01&&t.c10&&near(t.c01.c*t.c10.c,c)&&near(t.c01.c+t.c10.c,-b)?`Those add to ${fmtTerm(-b,1)}. Switch both signs.`:t.c01&&t.c10&&near(Math.abs(t.c01.c*t.c10.c),Math.abs(c))?`Check the signs. The middle boxes must multiply to ${N(c)} and add to ${fmtTerm(b,1)}.`:`Use your pair from the last step as x terms: ${fmtTerm(m,1)} and ${fmtTerm(n,1)}.`):`Each outside label times x must give the box next to it.`,
-           ok:`The middle boxes add to ${fmtTerm(b,1)}, the middle term. The bottom-right box is ${N(c)}.`,
-           show:`Middle boxes: ${fmtTerm(m,1)} and ${fmtTerm(n,1)}. Outside labels: ${SG(m)} and ${SG(n)}.`},
-          {text:'Read the factors off the outside of the box.', small:'Type a negative number for a minus sign.', tpl:'(x + [])(x + [])', ans:[m,n],
-           check:v=>((near(v[0],m)&&near(v[1],n))||(near(v[0],n)&&near(v[1],m)))?{ok:true,msg:'Right. Either order works.'}
-             :((near(v[0],-m)&&near(v[1],-n))||(near(v[0],-n)&&near(v[1],-m)))?{hint:'Check the signs. Use the labels exactly as they appear on the outside of the box.'}
-             :{hint:`Use the outside labels of the box: ${SG(m)} and ${SG(n)}.`}}
+           hint:(t,bad)=>(bad.includes('c01')||bad.includes('c10'))?(t.c01&&t.c10&&near(t.c01.c*t.c10.c,c)&&near(t.c01.c+t.c10.c,-b)?`Those add up to ${fmtTerm(-b,1)}. Change both signs.`:t.c01&&t.c10&&near(Math.abs(t.c01.c*t.c10.c),Math.abs(c))?`Check the signs. The highlighted areas must add up to ${fmtTerm(b,1)}.`:`The highlighted areas use your factor pair: ${fmtTerm(m,1)} and ${fmtTerm(n,1)}.`):`Area = length × width. What number times x gives the area next to it?`,
+           ok:`The highlighted areas add up to ${fmtTerm(b,1)}, and the dimensions multiply to ${N(c)}.`,
+           show:`The highlighted areas are ${fmtTerm(m,1)} and ${fmtTerm(n,1)}. The missing dimensions are ${SG(m)} and ${SG(n)}.`},
+          {text:'The numbers outside the box are the dimensions of the larger rectangle. They are called <b>factors</b>. Write the polynomial in <b>factored form</b>.', sum:'Write the polynomial in factored form.', showPrev:true, small:'For subtraction, type a negative number, like -3.', how:'The dimensions of the large rectangle are the factors.', tpl:`${TRI(b,c)} = (x + [])(x + [])`, ans:[m,n],
+           check:v=>((near(v[0],m)&&near(v[1],n))||(near(v[0],n)&&near(v[1],m)))?{ok:true,msg:'Right. You can write the factors in either order.'}
+             :((near(v[0],-m)&&near(v[1],-n))||(near(v[0],-n)&&near(v[1],-m)))?{hint:'Check the signs. Use the numbers exactly as they are outside the box.'}
+             :{hint:`Use the numbers outside the box: ${SG(m)} and ${SG(n)}.`}}
         ]}});
     }
   },
   {
     name:'Check your factoring',
-    lesson:`<h2>Check factoring by multiplying back</h2>
-      <p>You don’t need a calculator. Multiply your factors with a box. If you get the original trinomial back, your factoring is right.</p>
-      <p>Did a student factor ${M('x² − 6x − 16')} correctly as ${M('(x − 2)(x + 8)')}?</p>
+    lesson:`<h2>Check factoring by expanding</h2>
+      <p>Expanding is the opposite of factoring. To check a <b>factored form</b>, expand it. If you get the original trinomial, the factors are correct.</p>
+      <p>A student factored ${M('x² − 6x − 16')} as ${M('(x − 2)(x + 8)')}. Is that correct?</p>
       ${SB(['x','−2','x','+8'],['x²','−2x','8x','−16'])}
       <ol class="worked">
-        <li><b>Combine the middle boxes.</b> ${M('−2x + 8x = 6x')}</li>
-        <li><b>Compare.</b> The box gives ${M('x² + 6x − 16')}, but the original was ${M('x² − 6x − 16')}. The signs are switched, so the factoring is wrong.</li>
+        <li><b>Combine like terms.</b> ${M('−2x + 8x = 6x')}</li>
+        <li><b>Compare.</b> The factors expand to ${M('x² + 6x − 16')}. The original trinomial is ${M('x² − 6x − 16')}. They are not equal, so the factors are not correct.</li>
       </ol>
-      <p class="tip">The last term can match even when the factoring is wrong. Always check the middle term too.</p>`,
+      <p class="tip">The constants can match even when the factors are wrong. Check the x term too.</p>`,
     make(r){
       const ps=pairs(r,2);
       return ps.map(([m,n],k)=>{const b=m+n,c=m*n, wrong=k===1;
@@ -152,13 +153,13 @@ const APP={
         return {
         label:`Is ${M(`(${BIN(sa)})(${BIN(sb)})`)} right?`,
         prompt:`A student factored ${M(TRI(b,c))} as ${M(`(${BIN(sa)})(${BIN(sb)})`)}. Check it.`,
-        final:`(${BIN(sa)})(${BIN(sb)}) = ${TRI(got,c)} → ${wrong?'not':''} the same as ${TRI(b,c)}`,
+        final:`(${BIN(sa)})(${BIN(sb)}) = ${TRI(got,c)} ${wrong?`, not ${TRI(b,c)}. The factors are not correct.`:'. The factors are correct.'}`,
         steps:[
           multBox(sa,sb),
-          combineStep({pre:`(${BIN(sa)})(${BIN(sb)})`,p1:sa,p2:sb,c,text:'Combine the boxes.',ok:'That’s what the student’s factors multiply out to.'}),
-          {type:'choice', text:`Compare with the original, ${M(TRI(b,c))}. Is the student’s factoring correct?`, correct:wrong?1:0, options:[
-            {t:'Yes, the factors multiply back to the original.', why:wrong?`Look at the middle term. The box gives ${fmtTerm(got,1)}, but the original has ${fmtTerm(b,1)}.`:`Right. The factors multiply back to ${TRI(b,c)}, so the factoring checks out.`},
-            {t:'No, it does not match.', why:wrong?`Right. The last term matches, but the middle term is ${fmtTerm(got,1)} instead of ${fmtTerm(b,1)}. The signs are switched: it should be (${BIN(m)})(${BIN(n)}).`:`Compare every term. The box gives ${TRI(got,c)}, which matches.`}]}
+          combineStep({pre:`(${BIN(sa)})(${BIN(sb)})`,p1:sa,p2:sb,c,ok:'That’s the expanded form of the student’s factors.'}),
+          {type:'choice', text:`The original trinomial is ${M(TRI(b,c))}. Are the student’s factors correct?`, sum:'Compare with the original trinomial.', correct:wrong?1:0, options:[
+            {t:'Yes. The two trinomials are equal.', why:wrong?`Compare the x terms. You got ${fmtTerm(got,1)}, but the original has ${fmtTerm(b,1)}.`:`Right. The factors expand to ${TRI(b,c)}, the original trinomial.`},
+            {t:'No. The two trinomials are not equal.', why:wrong?`Right. The x term is ${fmtTerm(got,1)}, but it should be ${fmtTerm(b,1)}. The correct factored form is (${BIN(m)})(${BIN(n)}).`:`Compare each term. You got ${TRI(got,c)}, which is equal to the original.`}]}
         ]}});
     }
   }]
