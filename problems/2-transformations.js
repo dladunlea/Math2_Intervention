@@ -1,0 +1,42 @@
+/* Section 2: lessons and problems. p = the vertices, t = [right, up], m = the axis for the reflection, k = the scale factor */
+SECTIONS[2]=(()=>{
+const LIST=[
+  {p:[[-4,1],[-1,3],[-2,-1]],t:[3,-2],m:'x',k:2},{p:[[-5,2],[-3,5],[0,4],[-2,1]],t:[1,-3],m:'y',k:2},{p:[[1,2],[5,4],[3,8]],t:[-7,-6],m:'x',k:.5},{p:[[-1,-3],[2,-2],[1,1],[-2,0]],t:[2,4],m:'y',k:2},
+  {p:[[2,-4],[5,-1],[3,1]],t:[-4,2],m:'x',k:3},{p:[[-7,-1],[-3,1],[-5,5],[-9,3]],t:[5,-3],m:'y',k:.5},{p:[[-3,-5],[1,-4],[-2,-1]],t:[1,6],m:'y',k:2},{p:[[3,0],[6,2],[4,5],[1,3]],t:[-4,-3],m:'x',k:3}];
+const EX=[{p:[[-6,-2],[-2,-4],[-4,2]],t:[4,6],m:'x',k:.5},{p:[[0,1],[3,2],[2,4],[-1,3]],t:[-2,-5],m:'y',k:2}];   /* used only in Show me how */
+const pick=r=>{const c=fromList(LIST,EX,r,(a,b)=>a.m===b.m), T=RULE.T(...c.t), I1=c.p.map(q=>apply(T,q)), I2=I1.map(q=>apply(RULE[c.m],q)), D=RULE.D(c.k);return {...c,T,I1,I2,D,I3:I2.map(q=>apply(D,q))}};
+const nm=c=>c.p.length===4?'Quadrilateral ABCD':'Triangle ABC', txt=c=>`${nm(c)} has the coordinates ${PTS(c.p)}.`;
+const base=c=>({shared:`<div class="qp">${txt(c)}</div>`,paperShared:`<div class="qp story"><div>${txt(c)}<br><br>Draw each image on the grid. Start each transformation from the image before it.</div>${BLANK}</div>`});
+const asks=n=>[`What are the coordinates of Image #${n}?`,`What is the rule for Image #${n}?`];
+const two=(a,b,cap)=>q=>FIG(graph(q.done?[[a,'pre'],[b,'img']]:[[a,'pre']]))+`<p class="muted" style="margin:0">${cap}: ${PTS(a)}</p>`;
+const APP={title:'Translations, Reflections and Dilations',unit:STUDY.unit,heading:'Find the image after each transformation, and write the rule',need:'You’ll need graph paper.',
+  parts:[
+  {name:'Translate',
+    lesson:`<h2>Translations</h2><p>A <b>transformation</b> moves or changes a shape. The shape you start with is the <b>preimage</b>. The new shape is the <b>image</b>.</p><p>A <b>translation</b> slides a shape. <b>Right</b> adds to x and <b>left</b> subtracts from x. <b>Up</b> adds to y and <b>down</b> subtracts from y.</p>
+      <p>Translate A(1, 2) 5 units down and 3 units right.</p><ol class="worked"><li><b>Write the rule.</b> Right 3 means x + 3. Down 5 means y − 5. ${M('(x, y) → (x + 3, y − 5)')}</li><li><b>Substitute the point into the rule.</b> ${M('(1 + 3, 2 − 5) = (4, −3)')}</li></ol>
+      <p class="tip">Read the directions carefully. Up and down change y, even when they come first in the sentence.</p>`,
+    make(r){const c=pick(r), [a,b]=c.t, W=tWords(a,b);return [{...base(c),label:W,prompt:`<b>Image #1:</b> ${W}.`,asks:asks(1),figure:two(c.p,c.I1,'Preimage'),final:`Image #1: ${PTS(c.I1)}<br>Rule: (x, y) → ${RS(c.T)}`,steps:[
+      {type:'choice',text:`A <b>translation</b> slides the shape. ${a>0?'Right':'Left'} and ${b>0?'up':'down'} change which numbers?`,sum:'Decide how x and y change.',correct:0,options:[
+        {t:`${a>0?'Add':'Subtract'} ${Math.abs(a)} ${a>0?'to':'from'} x and ${b>0?'add':'subtract'} ${Math.abs(b)} ${b>0?'to':'from'} y.`,why:'Right. Left and right change x. Up and down change y.'},{t:`${b>0?'Add':'Subtract'} ${Math.abs(b)} ${b>0?'to':'from'} x and ${a>0?'add':'subtract'} ${Math.abs(a)} ${a>0?'to':'from'} y.`,why:'These are switched. Left and right change x. Up and down change y.'},{t:`${a>0?'Subtract':'Add'} ${Math.abs(a)} ${a>0?'from':'to'} x and ${b>0?'subtract':'add'} ${Math.abs(b)} ${b>0?'from':'to'} y.`,why:'The signs are backwards. Right and up add. Left and down subtract.'}]},
+      ruleStep(c.T,{text:'A <b>rule</b> tells what happens to every point (x, y). Write the rule for this translation.',sum:'Write the rule.',small:'Example: x + 3',how:`${a>0?'Right':'Left'} ${Math.abs(a)} is ${TX(c.T[0])}. ${b>0?'Up':'Down'} ${Math.abs(b)} is ${TX(c.T[1])}.`,traps:[[RULE.T(b,a),'These are switched. Left and right change x. Up and down change y.'],[RULE.T(-a,-b),'The signs are backwards. Right and up add. Left and down subtract.']],hintText:'Right and up add. Left and down subtract.'}),
+      pointsStep(c.p,c.T,{showPrev:true,text:'<b>Substitute</b> each point into the rule to find Image #1.',sum:'Find the coordinates of Image #1.'})]}]}},
+  {name:'Reflect',
+    lesson:`<h2>Reflections</h2><p>A <b>reflection</b> flips a shape over a line, like a mirror.</p>
+      <table class="shapes"><thead><tr><th>Reflect across the</th><th>What changes</th><th>Rule</th></tr></thead><tbody><tr><td><b>x-axis</b></td><td>y becomes its opposite</td><td class="math">(x, y) → (x, −y)</td></tr><tr><td><b>y-axis</b></td><td>x becomes its opposite</td><td class="math">(x, y) → (−x, y)</td></tr></tbody></table>
+      ${FIG(graph([[[[1,2],[5,3],[3,6]],'pre'],[[[1,-2],[5,-3],[3,-6]],'img']],6))}<p>Reflect A(1, 2) across the x-axis. The x stays the same and y becomes its opposite, so A moves to ${M('(1, −2)')}.</p>
+      <p class="tip">The <b>opposite</b> of 2 is −2. The opposite of −2 is 2. It is the same distance from 0 on the other side.</p>`,
+    make(r){const c=pick(r), R0=RULE[c.m], o=c.m==='x'?'y':'x', keep=c.m;return [{...base(c),label:`Reflect across the ${c.m}-axis`,prompt:`<b>Image #2:</b> Start with Image #1. Reflect it across the ${c.m}-axis.`,asks:asks(2),figure:two(c.I1,c.I2,'Image #1'),final:`Image #2: ${PTS(c.I2)}<br>Rule: (x, y) → ${RS(R0)}`,steps:[
+      {type:'choice',text:`A <b>reflection</b> flips the shape over a line. When you reflect across the ${c.m}-axis, which number becomes its <b>opposite</b>?`,sum:'Decide which number changes.',correct:c.m==='x'?1:0,noShuffle:true,options:[{t:'x',why:c.m==='y'?'Right. The point moves to the other side, left or right. The y stays the same.':'Across the x-axis, the point moves up or down. So x stays the same.'},{t:'y',why:c.m==='x'?'Right. The point moves to the other side, up or down. The x stays the same.':'Across the y-axis, the point moves left or right. So y stays the same.'},{t:'Both x and y',why:`Only ${o} changes. The ${keep} stays the same.`}]},
+      ruleStep(R0,{text:`Write the rule. The ${keep} stays the same, and ${o} becomes its opposite.`,sum:'Write the rule.',small:'Type the opposite of a letter with a hyphen, like -x.',how:`The opposite of ${o} is −${o}.`,traps:[[RULE[o],`That is the rule for the ${o}-axis.`],[RULE[180],`Only ${o} changes.`]]}),
+      pointsStep(c.I1,R0,{showPrev:true,text:'<b>Substitute</b> each point of Image #1 into the rule.',sum:'Find the coordinates of Image #2.',small:'Start from Image #1, not from the preimage.'})]}]}},
+  {name:'Dilate',
+    lesson:`<h2>Dilations</h2><p>A <b>dilation</b> makes a shape larger or smaller. The <b>scale factor</b> is the number you multiply by.</p>${FIG(graph([[[[1,1],[3,1],[2,3]],'pre'],[[[2,2],[6,2],[4,6]],'img']],6))}
+      <ol class="worked"><li><b>Write the rule.</b> Multiply x and y by the scale factor. For a scale factor of 2: ${M('(x, y) → (2x, 2y)')}</li><li><b>Substitute the point into the rule.</b> A(1, 1) moves to ${M('(2, 2)')}.</li></ol>
+      <p class="tip">If the scale factor is greater than 1, the image is larger. If it is between 0 and 1, like 1/2, the image is smaller. Multiplying by 1/2 is the same as dividing by 2.</p>`,
+    make(r){const c=pick(r), k=c.k, K=kWords(k);return [{...base(c),label:`Dilate by ${K}`,prompt:`<b>Image #3:</b> Start with Image #2. Dilate it by a scale factor of ${K}.`,asks:asks(3),figure:two(c.I2,c.I3,'Image #2'),final:`Image #3: ${PTS(c.I3)}<br>Rule: (x, y) → ${RS(c.D)}`,steps:[
+      {type:'choice',text:`A <b>dilation</b> changes the size of the shape. The <b>scale factor</b> is ${K}. What do you do to each point?`,sum:'Decide what to do with the scale factor.',correct:0,options:[{t:`Multiply x and y by ${K}.`,why:`Right. The image will be ${k>1?'larger':'smaller'}.`},{t:`Add ${K} to x and y.`,why:'Adding slides the shape. That is a translation. A dilation multiplies.'},{t:`Multiply only x by ${K}.`,why:'Multiply both numbers. If you change only one, the shape is stretched.'}]},
+      ruleStep(c.D,{text:'Write the rule. Multiply x and y by the scale factor.',sum:'Write the rule.',small:k===.5?'Type 1/2x or 0.5x.':'Example: 5x',how:`Multiply each letter by ${K}.${k===.5?' 1/2 is the same as 0.5.':''}`,traps:[[RULE.T(k,k),'Multiply. Do not add.'],[RULE.D(1/k),`The scale factor is ${K}.`]]}),
+      pointsStep(c.I2,c.D,{showPrev:true,text:'<b>Substitute</b> each point of Image #2 into the rule.',sum:'Find the coordinates of Image #3.',small:'Start from Image #2, not from the preimage.'})]}]}}]
+};
+return APP;
+})();
