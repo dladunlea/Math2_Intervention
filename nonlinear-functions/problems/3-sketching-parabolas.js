@@ -29,7 +29,7 @@ const APP={
   title:'Sketching Parabolas',
   unit:STUDY.unit,
   heading:'Find the intercepts and the minimum, then sketch the parabola',
-  intro:'Each part starts with a short lesson, then walks you through problems one step at a time. In the last part you plot the points on a graph. A wrong answer gets you a hint. Each version has different numbers.',
+  intro:'Each question starts with a short lesson, then walks you through the problem one step at a time. In the last question you plot the points on a graph. A wrong answer gets you a hint. Each version has different numbers.',
   parts:[
   {
     name:'x-intercepts',
@@ -68,7 +68,7 @@ const APP={
   {
     name:'y-intercept and vertex',
     lesson:`<h2>Find the y-intercept, then the minimum or maximum</h2>
-      <p>Example: ${M('f(x) = x² − 6x − 16 = (x − 8)(x + 2)')}. From Part 1, its x-intercepts are ${M('8')} and ${M('−2')}.</p>
+      <p>Example: ${M('f(x) = x² − 6x − 16 = (x − 8)(x + 2)')}. From the last question’s lesson, its x-intercepts are ${M('8')} and ${M('−2')}.</p>
       <p>The <b>y-intercept</b> is where the graph crosses the y-axis, so x = 0. The <b>vertex</b> is the parabola’s turning point: its lowest point (a minimum) or highest point (a maximum). A parabola is symmetric, so the vertex sits exactly halfway between the two x-intercepts.</p>
       <ol class="worked">
         <li><b>y-intercept:</b> plug in x = 0. ${M('f(0) = 0² − 6(0) − 16 = −16')}, so the y-intercept is ${M('(0, −16)')}. In standard form it’s always the constant term.</li>

@@ -82,7 +82,7 @@ const APP={
   title:'Profit',
   unit:STUDY.unit,
   heading:'Find the profit function, the break-even prices, and the most profitable price',
-  intro:'Each part starts with a short lesson, then walks you through problems one step at a time. A wrong answer gets you a hint. Each version has different numbers. Keep a calculator and scratch paper handy.',
+  intro:'Each question starts with a short lesson, then walks you through the problem one step at a time. A wrong answer gets you a hint. Each version has different numbers. Keep a calculator and scratch paper handy.',
   parts:[
   {
     name:'Profit function',

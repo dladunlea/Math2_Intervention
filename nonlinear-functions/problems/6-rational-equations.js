@@ -84,7 +84,7 @@ const APP={
   title:'Rational Equations',
   unit:STUDY.unit,
   heading:'Solve a rational equation two ways: with algebra and with a graph',
-  intro:'Each part starts with a short lesson, then walks you through problems one step at a time. You’ll need a calculator, and a graphing calculator for Parts 2 and 3. Work things out on scratch paper. A wrong answer gets you a hint. Each version has different numbers.',
+  intro:'Each question starts with a short lesson, then walks you through the problem one step at a time. You’ll need a calculator, and a graphing calculator for some questions. Work things out on scratch paper. A wrong answer gets you a hint. Each version has different numbers.',
   parts:[
   {
     name:'Solve with algebra',

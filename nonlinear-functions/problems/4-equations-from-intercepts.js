@@ -40,7 +40,7 @@ const APP={
   title:'Equations from Intercepts',
   unit:STUDY.unit,
   heading:'Write a quadratic from its x-intercepts',
-  intro:'Each part starts with a short lesson, then walks you through problems one step at a time. A wrong answer gets you a hint. Each version has different numbers.',
+  intro:'Each question starts with a short lesson, then walks you through the problem one step at a time. A wrong answer gets you a hint. Each version has different numbers.',
   parts:[
   {
     name:'Minimum',
@@ -52,7 +52,7 @@ const APP={
         <li><b>Choose the sign of ‘a’.</b> A <b>positive</b> ‘a’ opens up, so the vertex is a minimum.</li>
         <li><b>Pick a value for ‘a’.</b> Here the problem only asks for a minimum, so any parabola that opens up will do. That means you can choose any positive number. The simplest choice is ‘a’ = 1: ${M('f(x) = (x − 3)(x + 6)')}</li>
       </ol>
-      <p class="tip">Choosing any positive ‘a’ only works when nothing else pins the parabola down. If the problem gives another point it must pass through, only one value of ‘a’ works (you’ll see this in Part 3).</p>`,
+      <p class="tip">Choosing any positive ‘a’ only works when nothing else pins the parabola down. If the problem gives another point it must pass through, only one value of ‘a’ works (you’ll see this in a later question).</p>`,
     make(r){
       const used=[]; return [0,1].map(()=>{const [r1,r2]=roots(r,used); used.push([r1,r2]); const v=view(r1,r2,1), f=x=>(x-r1)*(x-r2);
         return {

@@ -47,7 +47,7 @@ const APP={
   title:'Trinomials',
   unit:STUDY.unit,
   heading:'Multiply binomials and factor trinomials with the box',
-  intro:'Each part starts with a short lesson, then walks you through problems one step at a time using a box (area model). A wrong answer gets you a hint. Each version has different numbers.',
+  intro:'Each question starts with a short lesson, then walks you through the problem one step at a time using a box (area model). A wrong answer gets you a hint. Each version has different numbers.',
   parts:[
   {
     name:'Expand',

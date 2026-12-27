@@ -35,7 +35,7 @@ const APP={
   title:'Cost and Income',
   unit:STUDY.unit,
   heading:'Tell two functions apart, read their inputs and outputs, and find the most income',
-  intro:'Each part starts with a short lesson, then walks you through problems one step at a time. A wrong answer gets you a hint. Each version has different numbers. Keep a calculator and scratch paper handy.',
+  intro:'Each question starts with a short lesson, then walks you through the problem one step at a time. A wrong answer gets you a hint. Each version has different numbers. Keep a calculator and scratch paper handy.',
   parts:[
   {
     name:'Input and output',

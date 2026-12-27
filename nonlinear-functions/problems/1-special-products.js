@@ -23,7 +23,7 @@ const APP={
   title:'Special Products',
   unit:STUDY.unit,
   heading:'Factor a difference of squares and expand a perfect square',
-  intro:'Each part starts with a short lesson, then walks you through problems one step at a time using a box (area model). A wrong answer gets you a hint. Each version has different numbers.',
+  intro:'Each question starts with a short lesson, then walks you through the problem one step at a time using a box (area model). A wrong answer gets you a hint. Each version has different numbers.',
   parts:[
   {
     name:'Difference of squares',

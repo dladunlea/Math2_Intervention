@@ -52,7 +52,7 @@ const APP={
   title:'Exponential Equations',
   unit:STUDY.unit,
   heading:'Solve an exponential equation with log form',
-  intro:'Each part starts with a short lesson, then walks you through problems one step at a time. A wrong answer gets you a hint. Each version has different numbers. Keep scratch paper handy.',
+  intro:'Each question starts with a short lesson, then walks you through the problem one step at a time. A wrong answer gets you a hint. Each version has different numbers. Keep scratch paper handy.',
   parts:[
   {
     name:'Get the power alone',
@@ -63,7 +63,7 @@ const APP={
         <li><b>Add 5 to both sides.</b> ${M('3(2)<sup>x + 1</sup> = 48')}</li>
         <li><b>Divide both sides by 3.</b> ${M('(2)<sup>x + 1</sup> = 16')}</li>
       </ol>
-      <p>Now the power is by itself, and you can solve for x in Part 2.</p>
+      <p>Now the power is by itself, and you can solve for x in the next question.</p>
       <p class="tip"><b>Why not divide by 2?</b> The 2 is the base of a power, not a number being multiplied. (2)<sup>x + 1</sup> means 2 multiplied by itself (x + 1) times, so dividing by one 2 doesn’t get rid of it.</p>`,
     make(r){
       return [0,1].map(()=>{const p=gen(r);return {
@@ -76,7 +76,7 @@ const APP={
   {
     name:'Log form',
     lesson:`<h2>Rewrite in log form, then use a calculator</h2>
-      <p>From Part 1, we had ${M('(2)<sup>x + 1</sup> = 16')}. To get the exponent down, rewrite the equation in log form.</p>
+      <p>In the last lesson, we had ${M('(2)<sup>x + 1</sup> = 16')}. To get the exponent down, rewrite the equation in log form.</p>
       <p>Think of it as undoing. Subtraction undoes addition, division undoes multiplication, and a <b>log undoes an exponent</b>.</p>
       <div class="rule">Base<sup>exponent</sup> = result &nbsp;means&nbsp; log<sub>Base</sub>(result) = exponent</div>
       <ol class="worked">
