@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Math 2 Intervention</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Atkinson+Hyperlegible:wght@400;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="shared/style.css">
+</head>
+<body class="home">
+<div class="wrap" style="max-width:820px">
+  <header class="top"><div><h1>Math 2 Intervention</h1><p class="sub">Semester 1 test retakes</p></div></header>
+  <p class="lead">Which test are you getting ready to retake?</p>
+  <ol class="secs tests" id="tests"></ol>
+  <section class="tool panel">
+    <h2>How it works</h2>
+    <ol class="how">
+      <li>Pick your test, then the section you need.</li>
+      <li>Work through that section in the app. Hints are fine to use.</li>
+      <li>When you finish, tell Mrs. Dunlea you’re ready for the retake.</li>
+    </ol>
+  </section>
+</div>
+<script src="shared/codes.js"></script>
+<script src="tests.js"></script>
+<script>
+function draw(){
+  document.getElementById('tests').innerHTML=TESTS.map(t=>{
+    const p=t.key?sectionsDone(t.key,t.sections):null, all=p&&p.done===t.sections;
+    const status=!p?'':all?'✓ Done':p.started?`${p.done} of ${t.sections} sections done`:'Not started';
+    return `<li><a class="${all?'done':''}" href="${t.link}"><span class="n">${t.pt}</span><span><b>PT #${t.pt}: ${t.title}</b><small>${t.about}</small></span><span class="v">${status}</span></a></li>`}).join('');
+}
+draw(); addEventListener('pageshow',draw);
+</script>
+</body>
+</html>
