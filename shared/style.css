@@ -241,3 +241,72 @@ a.btn{text-decoration:none;display:inline-block}
 .qgrid.open .plotwrap{grid-template-columns:minmax(0,1fr)}
 .qgrid.open .box .cell{height:56px;font-size:1rem}
 @media (max-width:860px){.qgrid.open{grid-template-columns:minmax(0,1fr)}.how-col{position:static;max-height:none;order:-1}}
+
+/* ---------- probability: area models and two-way tables ---------- */
+.amodel{display:grid;width:min(100%,440px);gap:0}
+.amt{grid-column:2/4;text-align:center;font-weight:700;padding-bottom:4px}
+.amodel>.amt+div{display:block;grid-column:1}
+.aml{display:flex;flex-direction:column;justify-content:flex-end;text-align:center;font-size:.88rem;line-height:1.25;padding:2px 4px 6px}
+.aml span{display:block}.aml b{display:block;font-family:var(--f-mono);font-weight:600}
+.aml.side{justify-content:center;text-align:right;padding:4px 10px 4px 0;max-width:140px}
+.aml.side em{font-style:normal;font-weight:700;margin-bottom:6px}
+.am{border:2px solid var(--ink);margin:-1px;display:grid;place-items:center;min-width:0}
+.am.yy{background:#cfe0f7}.am.ny,.am.yn{background:var(--brass-soft)}.am.nn{background:var(--paper)}
+.am .in{width:min(88%,6rem);height:38px;font-size:1rem}
+.am .in:disabled{border-color:transparent;background:transparent;color:var(--ink)}
+.am.no{background:var(--bad-soft)}.am.no .in{border-color:var(--bad)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .am.yy{background:#25405f}}
+.how-col .am .in:disabled{color:var(--good);font-weight:700;-webkit-text-fill-color:var(--good);opacity:1}
+.tw{border-collapse:collapse;font-size:1rem;background:var(--paper);max-width:100%}
+.tw caption{caption-side:top;text-align:left;padding-bottom:6px;max-width:65ch}
+.tw th,.tw td{border:1px solid var(--ink);padding:8px 14px;text-align:center}
+.tw tbody th{text-align:left}
+.tw td{font-family:var(--f-mono);font-weight:600}
+.tw .hl{background:var(--brass-soft)}
+.tw .hl2{background:#cfe0f7;outline:2.5px solid var(--accent);outline-offset:-2.5px}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .tw .hl2{background:#25405f}}
+.twwrap{overflow-x:auto}
+.qgrid.open .tw th,.qgrid.open .tw td{padding:6px 9px;font-size:.92rem}
+.ev{font-style:italic}
+.partdone.again{border-color:var(--rule);background:var(--bg)}
+.am small{display:block;font-size:.82rem;text-align:center}.am b{display:block;text-align:center}
+
+/* ---------- trigonometry: triangles and points ---------- */
+.fig{max-width:380px;width:100%}
+.fig svg,.ch svg{width:100%;height:auto;display:block}
+.fig svg{background:var(--paper);border:1px solid var(--rule);border-radius:8px}
+.tri .edge{stroke:var(--ink);stroke-width:2.2;fill:none;stroke-linejoin:round}
+.tri .fillt{fill:var(--accent-soft);stroke:none}
+.tri text{font:600 15px var(--f-mono);fill:var(--ink)}
+.tri text.given{fill:var(--accent)}.tri text.want{fill:var(--brass);font-weight:700}
+.tri text.vn{font:700 14px var(--f-body);fill:var(--muted)}
+.tri .arc{stroke:var(--brass);stroke-width:2;fill:none}
+.tri .ra{stroke:var(--ink);stroke-width:1.5;fill:none}
+.tri .gl{stroke:var(--rule);stroke-width:1}.tri .ax{stroke:var(--ink);stroke-width:1.6}
+.tri .term{stroke:var(--accent);stroke-width:2.6}.tri .drop{stroke:var(--brass);stroke-width:2;stroke-dasharray:5 4}
+.tri .dot{fill:var(--accent);stroke:var(--paper);stroke-width:2}
+.tri text.tick{font:11px var(--f-mono);fill:var(--muted)}
+.choices .fig svg{border:0}
+
+/* ---------- coordinate methods: graphs of shapes ---------- */
+.tpl.wideb .in{width:8rem;font-size:1rem}
+.gr .gl{stroke:var(--rule);stroke-width:1}.gr .ax{stroke:var(--ink);stroke-width:1.6}
+.gr text{font:600 11px var(--f-mono);fill:var(--muted)}
+.gr .pre{fill:var(--accent-soft);stroke:var(--accent)}.gr .img{fill:var(--brass-soft);stroke:var(--brass)}
+.gr polygon{stroke-width:2.4;stroke-linejoin:round;fill-opacity:.75}
+.gr text.pt{font:700 14px var(--f-body);fill:var(--ink);paint-order:stroke;stroke:var(--paper);stroke-width:3.5px}
+.shapes{border-collapse:collapse;font-size:.95rem}.shapes th,.shapes td{border:1px solid var(--rule);padding:7px 10px;text-align:left}
+.imgs{margin:6px 0 0;padding-left:0;list-style:none}
+
+/* ---------- logic and proofs: diagrams and two-column proofs ---------- */
+.dg .ln{stroke:var(--ink);stroke-width:2;fill:none}.dg .ah{fill:var(--ink)}
+.dg .dot{fill:var(--ink);stroke:none}
+.dg text{font:700 15px var(--f-body);fill:var(--ink);paint-order:stroke;stroke:var(--paper);stroke-width:4px;stroke-linejoin:round}
+.dg .w1{fill:var(--brass-soft);stroke:var(--brass);stroke-width:2.5}.dg .w2{fill:var(--accent-soft);stroke:var(--accent);stroke-width:2.5}
+.stmt{border-left:4px solid var(--accent);background:var(--bg);border-radius:6px;padding:10px 14px;margin-top:8px;font-weight:700}
+table.proof{border-collapse:collapse;width:100%;font-size:1rem;background:var(--paper)}
+table.proof th{background:var(--accent-soft);text-align:center;padding:7px 8px;border:1.5px solid var(--rule)}
+table.proof td{border:1.5px solid var(--rule);padding:8px 10px;vertical-align:top;width:50%}
+table.proof td.cur{background:var(--brass-soft);outline:2px solid var(--brass);outline-offset:-2px}
+table.proof td.got{background:var(--good-soft)}
+.figrow{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start}.figrow .fig{flex:1 1 280px}.figrow .proof{flex:1 1 320px}

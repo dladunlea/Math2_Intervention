@@ -53,6 +53,7 @@ function combineStep({pre,p1,p2,c,text,ok}){
 function parseNum(s){
   s=String(s).trim().replace(/[−–]/g,'-').replace(/\s+/g,'').replace(/[$,]/g,'').replace(/^\+/,'');
   s=s.replace(/^[a-z](\([a-z]\))?=/i,'').replace(/^\((.*)\)$/,'$1').replace(/^\+/,'');   /* also reads x=3, (3) and +3 */
+  s=s.replace(/(°|degrees?|deg|feet|foot|ft|yards?|yd|meters?|cm|m|inches|in|units?)\.?$/i,'').replace(/^\((.*)\)$/,'$1');   /* also reads 12 ft and 35° */
   if(s==='') return NaN;
   if(/^-?\d+(\.\d+)?\/-?\d+(\.\d+)?$/.test(s)){const [a,b]=s.split('/').map(Number);return b===0?NaN:a/b}
   if(/^-?(\d+\.?\d*|\.\d+)$/.test(s)) return Number(s);
@@ -60,7 +61,7 @@ function parseNum(s){
 }
 const near=(a,b,tol=1e-6)=>Math.abs(a-b)<=tol;
 function rng(seed){let a=seed>>>0;return ()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
-function R(seed){const r=rng(seed);return {f:r,int:(a,b)=>a+Math.floor(r()*(b-a+1)),pick:arr=>arr[Math.floor(r()*arr.length)],
+function R(seed){const r=rng(seed);return {seed,f:r,int:(a,b)=>a+Math.floor(r()*(b-a+1)),pick:arr=>arr[Math.floor(r()*arr.length)],
   deal:(arr,n)=>{const c=arr.slice();for(let i=c.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[c[i],c[j]]=[c[j],c[i]]}return c.slice(0,n)}}}
 
 const PCOL=['#c0392b','#d97706','#2563eb','#7c3aed','#0f766e'];
@@ -106,11 +107,21 @@ function questionsFor(n,v){
    It avoids every number set used in versions a to h when it can. */
 function similarTo(n,v,i){
   const at=LETTERS.indexOf(v), [p,types,o={}]=PAPER[n][i], make=SECTIONS[n].parts[p-1].make, seed=STUDY.sections[n-1].seeds[at];
-  const mine=questionsFor(n,v)[i].q.prompt, taken=new Set([...LETTERS].map(l=>questionsFor(n,l)[i].q.prompt)); let spare=null;
+  const id=q=>(q.shared||'')+q.prompt+(q.paperFig||''), mine=id(questionsFor(n,v)[i].q), taken=new Set([...LETTERS].map(l=>id(questionsFor(n,l)[i].q))); let spare=null;
   for(let k=1;k<200;k++){
     const s=seed*7+k*101, type=o.mixHow?types[k*(at+1)%types.length]:types[at%types.length], q=make(R(s))[type-1];
-    if(!taken.has(q.prompt)) return q;
-    if(q.prompt!==mine) spare=spare||q;
+    if(!taken.has(id(q))) return q;
+    if(id(q)!==mine) spare=spare||q;
   }
   return spare||make(R(seed+1))[0];
 }
+
+/* ---------- probabilities ---------- */
+/* reads 3/20, 0.15, .15 or 15% */
+function parseProb(s){
+  s=String(s).trim().replace(/[−–]/g,'-').replace(/\s+/g,'').replace(/^p\(.*\)=/i,''); const pct=/%$/.test(s); if(pct) s=s.slice(0,-1);
+  const n=parseNum(s); if(isNaN(n)) return null;
+  const dec=(s.split('.')[1]||'').length+(pct?2:0); return {v:pct?n/100:n, frac:/\//.test(s), dec};
+}
+/* a fraction must be equal. A decimal can be rounded to the nearest hundredth or closer */
+function probOK(p,a){return near(p.v,a)||(!p.frac&&p.dec>=2&&Math.abs(p.v-a)<=.0051&&!(a===0))}

@@ -19,15 +19,17 @@ function rec(i){return st.rec[i]||(st.rec[i]={step:0,wrong:0,sw:0,revealed:false
 const PARTS=['',...APP.parts.map(p=>p.name)];
 const RESULTS=()=>S.length-1;
 
+/* a question counts when it's finished without having an answer shown (hints and Show me how are fine) */
+function counts(r){return !!(r&&r.done&&!r.revealed)}
 /* ---------- progress strip ---------- */
-function partCounts(p){const qs=QIDX.filter(i=>S[i].part===p);return [qs.filter(i=>st.rec[i]&&st.rec[i].done).length,qs.length]}
+function partCounts(p){const qs=QIDX.filter(i=>S[i].part===p);return [qs.filter(i=>counts(st.rec[i])).length,qs.length]}
 function renderProgress(){
   const cur=S[st.i]; let h='';
   for(let p=1;p<PARTS.length;p++){
     const [d,t]=partCounts(p), first=S.findIndex(s=>s.part===p);
     h+=`<li><button type="button" data-go="${first}" class="${cur.part===p?'cur':''}" ${first>st.max?'disabled':''}><span class="bar"><i style="width:${d/t*100}%"></i></span><span class="lab">${firstQ(SECTION)+p-1} · ${esc(PARTS[p])}</span></button></li>`;
   }
-  const all=QIDX.every(i=>st.rec[i]&&st.rec[i].done);
+  const all=QIDX.every(i=>counts(st.rec[i]));
   h+=`<li><button type="button" data-go="${RESULTS()}" class="${cur.kind==='results'?'cur':''}" ${RESULTS()>st.max?'disabled':''}><span class="bar"><i style="width:${all?100:0}%"></i></span><span class="lab">Results</span></button></li>`;
   $('progress').innerHTML=h; $('progress').style.gridTemplateColumns=`repeat(${PARTS.length},minmax(0,1fr))`;
 }
@@ -35,7 +37,7 @@ function renderProgress(){
 /* ---------- steps ---------- */
 function tplHTML(tpl,idx,vals,dis,subs,tight){
   let k=0;
-  return tpl.split('\n').map(line=>`<div class="tpl${tight?' tight':''}${tight==='mid'?' mid':''}">`+line.split('[]').map((seg,j,arr)=>{
+  return tpl.split('\n').map(line=>`<div class="tpl${tight==='wide'?' wideb':tight?' tight':''}${tight==='mid'?' mid':''}">`+line.split('[]').map((seg,j,arr)=>{
     const piece=seg?seg.split('|').map(x=>x?`<span>${x}</span>`:'').join('<span class="brk"></span>'):'';
     if(j===arr.length-1) return piece;
     const v=vals&&vals[k]!=null?vals[k]:''; const id=`b-${st.i}-${idx}-${k}`; k++;
@@ -62,6 +64,16 @@ function boxHTML(s,idx,vals,dis,bad){
     ${slot('side1','lab')}${slot('c10','cell')}${slot('c11','cell')}
   </div></div>`;
 }
+/* probability area model: columns are the first event, rows are the second */
+const AREAPOS=['yy','ny','yn','nn'];
+function areaHTML(s,vals,dis,bad){
+  const [p,q]=s.p, w=x=>Math.max(30,Math.min(70,x*100)), cell=k=>{const j=AREAPOS.indexOf(k), v=vals&&vals[j]!=null?vals[j]:'', no=!dis&&bad&&bad.includes(j);
+    return `<div class="am ${k}${no?' no':''}"><input class="in" data-k="${j}" autocomplete="off" spellcheck="false" aria-label="Area" value="${esc(v)}" ${dis?'disabled':''}></div>`};
+  const lab=(e,k)=>`<span>${k?e.no:e.yes}<b>${k?e.fq:e.fp}</b></span>`;
+  return `<div class="amodel" style="grid-template-columns:auto ${w(p)}fr ${100-w(p)}fr;grid-template-rows:auto auto ${Math.round(w(q)*2.4)}px ${Math.round((100-w(q))*2.4)}px">
+    <div></div><div class="amt">${s.A.title}</div><div></div><div class="aml">${lab(s.A,0)}</div><div class="aml">${lab(s.A,1)}</div>
+    <div class="aml side"><em>${s.B.title}</em>${lab(s.B,0)}</div>${cell('yy')}${cell('ny')}<div class="aml side">${lab(s.B,1)}</div>${cell('yn')}${cell('nn')}</div>`;
+}
 const OPEN={}, HOW={}, SIM={};
 function stepOpen(r,q,idx){const k=st.i+':'+idx; if(k in OPEN) return OPEN[k]; return !r.done&&r.step===idx+1&&!!(q.steps[idx+1]&&q.steps[idx+1].showPrev)}
 function plainText(h){const d=document.createElement('div');d.innerHTML=h;return d.textContent.replace(/\s+/g,' ').trim()}
@@ -79,6 +91,8 @@ function stepHTML(q,r,idx){
     ctl=plotHTML(s,idx,dis?saved:(Array.isArray(r.draft)&&Array.isArray(r.draft[0])?r.draft:null),dis,r.bad,r.sel??0)+(dis?'':`<p class="muted" style="font-size:.85rem;margin:0">Type the coordinates of each point, or tap the graph.</p><div class="row"><button class="btn small" type="button" data-act="check">Check my points</button></div>`);
   } else if(s.type==='box'){
     ctl=boxHTML(s,idx,dis?saved:(r.draft&&!Array.isArray(r.draft)?r.draft:null),dis,r.bad)+(dis?'':`<div class="row"><button class="btn small" type="button" data-act="check">Check the box</button></div>`);
+  } else if(s.type==='area'){
+    ctl=areaHTML(s,dis?saved:r.draft,dis,r.bad)+(dis?'':`<div class="row"><button class="btn small" type="button" data-act="check">Check the areas</button></div>`);
   } else if(s.type==='choice'){
     const ord=choiceOrder(s,idx);
     ctl=`<div class="choices${s.cols===2?' two':''}">${ord.map(oi=>[s.options[oi],oi]).map(([o,oi])=>`<button type="button" class="ch${dis&&oi===s.correct?' on':''}${!dis&&(r.bad||[]).includes(oi)?' no':''}" data-act="choice" data-o="${oi}" ${dis?'disabled':''}>${o.t}</button>`).join('')}</div>`;
@@ -96,9 +110,11 @@ function stepHTML(q,r,idx){
 /* ---------- Show me how: a similar problem, solved ---------- */
 const ANS=x=>`<b class="ans">${x}</b>`;
 function solvedHTML(s){
+  if(s.type==='explain') return `<p class="ansline">${s.sample}</p>`;
   if(s.type==='choice') return `<p class="ansline">${s.options[s.correct].t}</p><p class="why">${s.options[s.correct].why.replace(/^(Right|Yes)[.:]\s*/,'')}</p>`;
   let h='';
-  if(s.type==='box'){
+  if(s.type==='area') h=areaHTML(s,AREAPOS.map(p=>s.want[p].f),true);
+  else if(s.type==='box'){
     const v=p=>s.given[p]!=null?s.given[p]:ANS((p==='top1'||p==='side1')&&s.want[p].c>0?'+'+fmtTerm(s.want[p].c,s.want[p].d):fmtTerm(s.want[p].c,s.want[p].d));
     const c=p=>`<div class="cell${s.mid&&s.mid.includes(p)?' mid':''}">${v(p)}</div>`, l=p=>`<div class="lab">${v(p)}</div>`;
     h=`<div class="boxwrap"><div class="box"><div></div>${l('top0')}${l('top1')}${l('side0')}${c('c00')}${c('c01')}${l('side1')}${c('c10')}${c('c11')}</div></div>`;
@@ -117,9 +133,9 @@ function solvedHTML(s){
 function howHTML(q,r){
   const x=SIM[ver+q.num]||(SIM[ver+q.num]=similarTo(SECTION,ver,q.num-firstQ(SECTION)));
   return `<aside class="how-col" aria-label="Show me how"><div class="how-top"><div><h3>Show me how</h3><p>Similar problem: ${x.label}</p></div><button type="button" class="how-x" data-act="how">Close</button></div>
-    <div class="qp">${x.prompt}</div>
+    ${x.shared||''}<div class="qp">${x.prompt}</div>
     ${x.figure&&!x.figBottom?x.figure({done:true}):''}
-    ${x.steps.map((s,k)=>`<section class="hs${!r.done&&k===Math.min(r.step,x.steps.length-1)?' now':''}"><h4><span>${k+1}</span>${s.sum||plainText(s.text)}</h4><p>${s.text}</p>${s.fig?`<div class="plot">${typeof s.fig==='function'?s.fig():s.fig}</div>`:''}${solvedHTML(s)}</section>`).join('')}
+    ${x.steps.map((s,k)=>`<section class="hs${!r.done&&k===Math.min(r.step,x.steps.length-1)?' now':''}"><h4><span>${k+1}</span>${s.sum||plainText(s.text)}</h4><p>${s.text}</p>${s.fig?`<div class="plot">${typeof s.fig==='function'?s.fig():s.fig}</div>`:''}${s.howFig||''}${solvedHTML(s)}</section>`).join('')}
     ${x.final?`<div class="final">${x.final}</div>`:''}${x.figure&&x.figBottom?x.figure({done:true}):''}</aside>`;
 }
 function qHTML(q,i){
@@ -128,7 +144,7 @@ function qHTML(q,i){
 }
 function mainHTML(q,i,open){
   const r=rec(i), list=QIDX.filter(j=>S[j].part===q.part), n=list.indexOf(i)+1;
-  let h=`<div class="qhead"><p class="eyebrow">Question ${q.num} · ${esc(PARTS[q.part])}</p><button type="button" class="btn ghost small" data-act="how" aria-expanded="${open}">${open?'Hide':'Show me how'}</button></div><div class="qp">${q.prompt}</div>`;
+  let h=`<div class="qhead"><p class="eyebrow">Question ${q.num} · ${esc(PARTS[q.part])}</p><button type="button" class="btn ghost small" data-act="how" aria-expanded="${open}">${open?'Hide':'Show me how'}</button></div>${q.shared||''}<div class="qp">${q.prompt}</div>`;
   if(q.figure&&!q.figBottom) h+=q.figure(r);
   h+=`<div class="steps">${q.steps.map((s,k)=>stepHTML(q,r,k)).join('')}</div>`;
   if(r.done&&q.final) h+=`<div class="final">${q.final}</div>`;
@@ -136,6 +152,7 @@ function mainHTML(q,i,open){
   if(!r.done&&r.sw>=3&&q.steps[r.step].type!=='explain') h+=`<div><button class="btn ghost small" type="button" data-act="reveal">Give me the answer to this step</button></div>`;
   const partLast=list[list.length-1]===i, [pd,pt]=partCounts(q.part), finished=r.done&&partLast&&pd===pt;
   const lastPart=q.part===PARTS.length-1;
+  if(r.done&&r.revealed) h+=`<div class="partdone again" role="status"><strong>Try this question again</strong><span>The app gave you an answer, so this question doesn’t count yet. Try it again on your own.</span><div><button class="btn small" type="button" data-act="redo">Try again</button></div></div>`;
   if(finished) h+=`<div class="partdone" role="status"><strong>Question ${q.num} complete!</strong><span>${lastPart?'That’s every question in this section. Tap the button below to see your results.':`Next up: Question ${q.num+1}, ${esc(PARTS[q.part+1])}.`}</span></div>`;
   h+=nav(r.done,!partLast?'Next problem':lastPart?'See my results':`Go to Question ${q.num+1}`,finished);
   return h;
@@ -200,6 +217,14 @@ function submit(){
     r.bad=[...new Set(bad.length?bad:Object.keys(s.want))]; r.wrong++; r.sw++;
     setFb(r,msg||(s.hint&&s.hint(t,r.bad))||'Check the red boxes. Area = length × width.','bad'); save(); return render();
   }
+  if(s.type==='area'){
+    const v=readBlanks(idx); r.draft=v;
+    if(v.some(x=>x.trim()==='')){setFb(r,'Fill in every area first.','bad'); return render()}
+    const P=v.map(parseProb), nb=P.findIndex(x=>!x); if(nb>=0){r.bad=[nb]; setFb(r,'Type a fraction or a decimal, like 3/20 or 0.15.','bad'); return render()}
+    const bad=P.map((x,j)=>probOK(x,s.want[AREAPOS[j]].a)?-1:j).filter(j=>j>=0);
+    if(!bad.length){r.vals[idx]=v; r.bad=[]; setFb(r,s.ok||'Every area is correct.','good'); return finishStep(q,r)}
+    r.bad=bad; r.wrong++; r.sw++; setFb(r,s.hint(P.map(x=>x.v),bad)||'Check the red areas. Area = length × width.','bad'); save(); return render();
+  }
   const vals=readBlanks(idx);
   r.draft=vals;
   if(vals.some(v=>v.trim()==='')){setFb(r,'Fill in every box first.','bad'); return render()}
@@ -233,6 +258,7 @@ function reveal(){
   r.revealed=true;
   if(s.type==='choice'){r.vals[r.step]=s.correct; setFb(r,'The answer is: '+s.options[s.correct].t+'. '+(s.options[s.correct].why||'').replace(/^(Right|Yes)[.:]\s*/,''),'show')}
   else if(s.type==='plot'){r.vals[r.step]=s.rows.map(rw=>rw.want.map(N)); r.bad=[]; setFb(r,s.show||'Here are the points.','show')}
+  else if(s.type==='area'){r.vals[r.step]=AREAPOS.map(p=>s.want[p].f); r.bad=[]; setFb(r,s.show||'Here are the areas.','show')}
   else if(s.type==='box'){const o={};for(const k in s.want) o[k]=fmtTerm(s.want[k].c,s.want[k].d); r.vals[r.step]=o; r.bad=[]; setFb(r,s.show||'Here’s the filled-in box.','show')}
   else{const at=s.ansText||s.ans.map(N); r.vals[r.step]=at; setFb(r,(s.show||('Here it is: '+at.join(', ')+'.')),'show')}
   finishStep(q,r);
@@ -254,14 +280,14 @@ function lessonHTML(s){
   const p=APP.parts[s.part-1];
   return `<p class="eyebrow">Question ${s.num} · ${esc(p.name)}</p>${p.lesson}`+nav(true,'Start the question');
 }
-function status(r){if(!r||!r.done) return ['','not finished']; if(r.revealed) return ['shown','answer shown']; return r.wrong===0?['first','first try']:['hint',`correct after ${r.wrong} miss${r.wrong>1?'es':''}`]}
+function status(r){if(!r||!r.done) return ['','not finished']; if(r.revealed) return ['shown','answer shown, try again']; return r.wrong===0?['first','first try']:['hint',`correct after ${r.wrong} miss${r.wrong>1?'es':''}`]}
 function minutes(){const end=st.end||Date.now();return st.start?Math.max(1,Math.round((end-st.start)/60000)):0}
 function resultsHTML(){
-  const all=QIDX.every(i=>st.rec[i]&&st.rec[i].done);
+  const all=QIDX.every(i=>counts(st.rec[i]));
   if(all&&!st.end){st.end=Date.now(); save()}
   let first=0,hint=0,shown=0,left=0;
-  QIDX.forEach(i=>{const [c]=status(st.rec[i]); if(c==='first')first++; else if(c==='hint')hint++; else if(c==='shown')shown++; else left++});
-  const firstLeft=QIDX.find(i=>!(st.rec[i]&&st.rec[i].done));
+  QIDX.forEach(i=>{const [c]=status(st.rec[i]); if(c==='first')first++; else if(c==='hint')hint++; else if(c==='shown'){shown++;left++} else left++});
+  const firstLeft=QIDX.find(i=>!counts(st.rec[i]));
   const when=new Date(st.end||Date.now()).toLocaleString([], {weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
   const parts=APP.parts.map((p,pi)=>`<section class="rpart"><h3>Question ${firstQ(SECTION)+pi} · ${esc(p.name)}</h3><ul>${QIDX.filter(i=>S[i].part===pi+1).map((i,n)=>{
     const r=st.rec[i], [c,t]=status(r), q=S[i];
@@ -304,6 +330,7 @@ $('card').addEventListener('click',e=>{
   else if(a==='choice') choose(+b.dataset.o);
   else if(a==='reveal') reveal();
   else if(a==='tog'){OPEN[st.i+':'+b.dataset.k]=b.dataset.open!=='1'; render()}
+  else if(a==='redo'){delete st.rec[st.i]; for(const k in OPEN) delete OPEN[k]; save(); render(); window.scrollTo({top:0})}
   else if(a==='how'){HOW[st.i]=!HOW[st.i]; render()}
   else if(a==='begin'){if(!st.start) st.start=Date.now(); go(Object.keys(st.rec).length?Math.max(1,st.max):1)}
   else if(a==='again'){ver=nextLetter(ver); set[SECTION-1]=ver; saveSet(set); for(const k in OPEN) delete OPEN[k]; for(const k in HOW) delete HOW[k]; loadVersion(); render(); window.scrollTo({top:0}); toast(`Version ${ver}. Your new code is ${codeOf(set)}`)}

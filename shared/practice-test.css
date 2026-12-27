@@ -35,6 +35,16 @@ figure{margin:0}
 @media (max-width:560px){.pick{grid-template-columns:minmax(0,1fr)}}
 .pick label{display:flex;gap:10px;align-items:center;min-height:40px;cursor:pointer}
 .pick input{width:20px;height:20px;accent-color:var(--accent)}
+.draw{flex:1;display:flex;gap:.3in;min-height:0}
+.draw .sq{width:1.75in;height:1.75in;border:1.5px solid #111;align-self:center;margin-right:.3in;flex:none}
+.sheet .tw{font-size:11.5pt}.sheet .tw th,.sheet .tw td{padding:.05in .14in}
+.sheet .fig{width:2.7in;flex:none;align-self:center}.sheet .fig svg{border:0;background:#fff}.sheet .tri .fillt{fill:none}.sheet .tri text,.sheet .tri text.given,.sheet .tri text.want,.sheet .tri text.vn{fill:#111}.sheet .tri .arc{stroke:#111}
+.sheet .story{display:flex;gap:.3in;align-items:center}.sh{display:flex;justify-content:space-between;align-items:flex-end}
+.askbox{flex:1;display:flex}.askbox .asks{flex:1}.askbox.two .asks{display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:1fr;column-gap:.3in}
+.sheet .fig.grid{width:3.1in}.sheet .fig.grid.small{width:2.4in}.sheet .gr .gl{stroke:#bbb}.sheet .gr .ax{stroke:#111}.sheet .gr text{fill:#444}.sheet .story>div:first-child{flex:1}
+.sheet .dg .w1,.sheet .dg .w2{display:none}.sheet .dg text{stroke:none;fill:#111}.sheet .dg .ln{stroke:#111}.sheet .stmt{background:#fff;border:0;padding:0;margin:2px 0 0;border-radius:0}
+.sheet .story .fig:has(.dg){width:3.3in}
+.pf{flex:1;display:flex;gap:.25in;min-height:0;margin-left:2em}.pf .fig{width:2.6in;align-self:flex-start}.pf .pfside{flex:1;display:flex;flex-direction:column;gap:.08in;min-height:0}.pf .pfside>p{font-style:italic}.sheet table.proof{flex:1;font-size:11pt}.sheet table.proof th{background:#eef3f2}.sheet table.proof th,.sheet table.proof td{border-color:#777}
 @media screen{#sheets{margin-top:26px;display:grid;gap:22px;justify-content:center;overflow-x:auto}
   .sheet{padding:.5in;width:8.5in;height:10.6in;border:1px solid var(--rule);box-sizing:border-box}}
 @media print{@page{size:letter;margin:.5in}
