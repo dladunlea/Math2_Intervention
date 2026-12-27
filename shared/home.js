@@ -6,7 +6,7 @@ function draw(){
   $('secs').style.setProperty('--rows',Math.ceil(STUDY.sections.length/2));
   $('secs').innerHTML=STUDY.sections.map((s,i)=>{
     const st=readStore(stateKey(i+1,set[i])), parts=(st&&st.start&&st.parts)||[], done=parts.filter(([d,t])=>d===t).length, all=parts.length>0&&done===parts.length;
-    const status=all?'✓ Done':parts.length?`${done} of ${parts.length} parts done`:'Not started';
+    const status=all?'✓ Done':parts.length?`${done} of ${parts.length} questions done`:'Not started';
     return `<li><a class="${all?'done':''}" href="${s.file}.html"><span class="n">${i+1}</span><span><b>${s.title}</b><small>${s.about}</small></span><span class="v">${status}<br>Version ${set[i]}</span></a></li>`}).join('');
 }
 $('form').addEventListener('submit',e=>{e.preventDefault();

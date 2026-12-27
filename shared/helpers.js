@@ -93,3 +93,10 @@ function plotSVG(s,vals,done){
 }
 /* italic follow-up questions on the paper test */
 const ASK=qs=>`<div class="asks">${qs.map(q=>`<p>${q}</p>`).join('')}</div>`;
+/* Questions are numbered straight through the test: section 1 has 1 to 3, section 2 has 4 to 6… */
+const firstQ=n=>{let q=1; for(let k=1;k<n;k++) q+=PAPER[k].length; return q};
+/* The questions for one version of a section. The app and the paper test both use this, so they always match. */
+function questionsFor(n,v){
+  const at=LETTERS.indexOf(v), r=R(STUDY.sections[n-1].seeds[at]), all=SECTIONS[n].parts.map(p=>p.make(r));
+  return PAPER[n].map(([p,types,o={}],i)=>({q:all[p-1][types[at%types.length]-1],p,o,num:firstQ(n)+i}));
+}

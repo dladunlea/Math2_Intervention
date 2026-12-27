@@ -2,11 +2,10 @@
 const SEC=STUDY.sections[SECTION-1], APP=SECTIONS[SECTION];
 let S=[], QIDX=[], st=null, set=loadSet(), ver=set[SECTION-1];
 function build(){
-  const r=R(st.seed);
   S=[{kind:'intro'}];
-  APP.parts.forEach((p,pi)=>{
-    S.push({kind:'lesson',part:pi+1});
-    p.make(r).forEach((q,qi)=>S.push({kind:'q',part:pi+1,id:`${pi+1}.${qi+1}`,...q}));
+  questionsFor(SECTION,ver).forEach(({q,p,num})=>{
+    S.push({kind:'lesson',part:p,num});
+    S.push({kind:'q',part:p,num,...q});
   });
   S.push({kind:'results'});
   QIDX=S.map((s,i)=>i).filter(i=>S[i].kind==='q');
@@ -26,7 +25,7 @@ function renderProgress(){
   const cur=S[st.i]; let h='';
   for(let p=1;p<PARTS.length;p++){
     const [d,t]=partCounts(p), first=S.findIndex(s=>s.part===p);
-    h+=`<li><button type="button" data-go="${first}" class="${cur.part===p?'cur':''}" ${first>st.max?'disabled':''}><span class="bar"><i style="width:${d/t*100}%"></i></span><span class="lab">${p} · ${esc(PARTS[p])}</span></button></li>`;
+    h+=`<li><button type="button" data-go="${first}" class="${cur.part===p?'cur':''}" ${first>st.max?'disabled':''}><span class="bar"><i style="width:${d/t*100}%"></i></span><span class="lab">${firstQ(SECTION)+p-1} · ${esc(PARTS[p])}</span></button></li>`;
   }
   const all=QIDX.every(i=>st.rec[i]&&st.rec[i].done);
   h+=`<li><button type="button" data-go="${RESULTS()}" class="${cur.kind==='results'?'cur':''}" ${RESULTS()>st.max?'disabled':''}><span class="bar"><i style="width:${all?100:0}%"></i></span><span class="lab">Results</span></button></li>`;
@@ -96,7 +95,7 @@ function stepHTML(q,r,idx){
 }
 function qHTML(q,i){
   const r=rec(i), list=QIDX.filter(j=>S[j].part===q.part), n=list.indexOf(i)+1;
-  let h=`<p class="eyebrow">Part ${q.part} · ${esc(PARTS[q.part])} · Problem ${n} of ${list.length}</p><div class="qp">${q.prompt}</div>`;
+  let h=`<p class="eyebrow">Question ${q.num} · ${esc(PARTS[q.part])}</p><div class="qp">${q.prompt}</div>`;
   if(q.figure&&!q.figBottom) h+=q.figure(r);
   h+=`<div class="steps">${q.steps.map((s,k)=>stepHTML(q,r,k)).join('')}</div>`;
   if(r.done&&q.final) h+=`<div class="final">${q.final}</div>`;
@@ -104,8 +103,8 @@ function qHTML(q,i){
   if(!r.done&&r.sw>=3&&q.steps[r.step].type!=='explain') h+=`<div><button class="btn ghost small" type="button" data-act="reveal">Show me this step</button></div>`;
   const partLast=list[list.length-1]===i, [pd,pt]=partCounts(q.part), finished=r.done&&partLast&&pd===pt;
   const lastPart=q.part===PARTS.length-1;
-  if(finished) h+=`<div class="partdone" role="status"><strong>Part ${q.part} complete!</strong><span>${lastPart?'You finished every part. Tap the button below to see your results.':`Next up: Part ${q.part+1}, ${esc(PARTS[q.part+1])}.`}</span></div>`;
-  h+=nav(r.done,!partLast?'Next problem':lastPart?'See my results':`Go to Part ${q.part+1}`,finished);
+  if(finished) h+=`<div class="partdone" role="status"><strong>Question ${q.num} complete!</strong><span>${lastPart?'That’s every question in this section. Tap the button below to see your results.':`Next up: Question ${q.num+1}, ${esc(PARTS[q.part+1])}.`}</span></div>`;
+  h+=nav(r.done,!partLast?'Next problem':lastPart?'See my results':`Go to Question ${q.num+1}`,finished);
   return h;
 }
 function nav(ok,label,pulse){
@@ -212,7 +211,7 @@ function introHTML(){
   return `<p class="eyebrow">${esc(APP.unit)}</p>
   <h2>${APP.heading}</h2>
   <p>${APP.intro}</p>
-  <ol class="plan">${APP.parts.map((p,pi)=>`<li><span class="k">Part ${pi+1}</span><b>${esc(p.name)}</b><span class="muted">${partCounts(pi+1)[1]} problems</span></li>`).join('')}</ol>
+  <ol class="plan">${APP.parts.map((p,pi)=>`<li><span class="k">Question ${firstQ(SECTION)+pi}</span><b>${esc(p.name)}</b></li>`).join('')}</ol>
   <div class="fields"><label for="nm">Your name<input id="nm" autocomplete="name" value="${esc(st.name)}"></label></div>
   <p class="fb bad" id="introErr" role="status"></p>
   <div class="row"><button class="btn" type="button" data-act="begin">${started?'Continue where I left off':'Start'}</button>
@@ -222,7 +221,7 @@ function introHTML(){
 }
 function lessonHTML(s){
   const p=APP.parts[s.part-1];
-  return `<p class="eyebrow">Part ${s.part} · ${esc(p.name)}</p>${p.lesson}`+nav(true,'Start the problems');
+  return `<p class="eyebrow">Question ${s.num} · ${esc(p.name)}</p>${p.lesson}`+nav(true,'Start the question');
 }
 function status(r){if(!r||!r.done) return ['','not finished']; if(r.revealed) return ['shown','answer shown']; return r.wrong===0?['first','first try']:['hint',`correct after ${r.wrong} miss${r.wrong>1?'es':''}`]}
 function minutes(){const end=st.end||Date.now();return st.start?Math.max(1,Math.round((end-st.start)/60000)):0}
@@ -233,15 +232,15 @@ function resultsHTML(){
   QIDX.forEach(i=>{const [c]=status(st.rec[i]); if(c==='first')first++; else if(c==='hint')hint++; else if(c==='shown')shown++; else left++});
   const firstLeft=QIDX.find(i=>!(st.rec[i]&&st.rec[i].done));
   const when=new Date(st.end||Date.now()).toLocaleString([], {weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
-  const parts=APP.parts.map((p,pi)=>`<section class="rpart"><h3>Part ${pi+1} · ${esc(p.name)}</h3><ul>${QIDX.filter(i=>S[i].part===pi+1).map((i,n)=>{
+  const parts=APP.parts.map((p,pi)=>`<section class="rpart"><h3>Question ${firstQ(SECTION)+pi} · ${esc(p.name)}</h3><ul>${QIDX.filter(i=>S[i].part===pi+1).map((i,n)=>{
     const r=st.rec[i], [c,t]=status(r), q=S[i];
     const ex=r&&r.explain?Object.values(r.explain).map(x=>`<blockquote>${esc(x)}</blockquote>`).join(''):'';
-    return `<li><span>${n+1}. ${q.label}</span><span class="pill ${c}">${t}</span></li>${ex}`}).join('')}</ul></section>`).join('');
+    return `<li><span>${q.label}</span><span class="pill ${c}">${t}</span></li>${ex}`}).join('')}</ul></section>`).join('');
   return `<p class="eyebrow">Results · Section ${SECTION} · Version ${ver}</p>
   <p class="rtitle">${esc(APP.title)}</p>
   <h2 class="rname">${esc(st.name||'(no name)')}</h2>
   <p class="muted">${all?'Finished':'In progress'} ${when} · about ${minutes()} min</p>
-  ${left?`<div class="tip">You still have ${left} problem${left>1?'s':''} left. <button class="btn small" type="button" data-go="${firstLeft}">Go to the next one</button></div>`:''}
+  ${left?`<div class="tip">You still have ${left} question${left>1?'s':''} left. <button class="btn small" type="button" data-go="${firstLeft}">Go to the next one</button></div>`:''}
   <div class="stats">
    <div class="stat"><span class="v">${first}/${QIDX.length}</span><span class="l">Correct on the first try</span></div>
    <div class="stat"><span class="v">${hint}</span><span class="l">Correct after a hint</span></div>

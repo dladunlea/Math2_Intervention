@@ -2,10 +2,7 @@
 const set=loadSet(), code=codeOf(set);
 const base=/github\.io$/.test(location.hostname)?new URL('.',location.href).href:STUDY.site;
 const qr=url=>{const q=qrcode(0,'M'); q.addData(url); q.make(); return q.createSvgTag({cellSize:4,margin:8,scalable:true})};
-function problems(n){const r=R(STUDY.sections[n-1].seeds[LETTERS.indexOf(set[n-1])]); return SECTIONS[n].parts.map(p=>p.make(r))}
-function paper(n){const all=problems(n); return PAPER[n].map(([p,k,o={}])=>{const l=all[p-1], i=k<0?l.length+k:k-1; return {q:l[i],p,k:i+1,o}})}
-/* questions are numbered straight through the test: section 1 has 1 to 3, section 2 has 4 to 6… */
-const firstQ=n=>{let q=1; for(let k=1;k<n;k++) q+=PAPER[k].length; return q};
+const paper=n=>questionsFor(n,set[n-1]);
 function cover(){
   return `<section class="sheet">
     <div class="who"><span>Name</span><span>Period</span><span>Date</span></div>
@@ -22,8 +19,8 @@ function cover(){
 }
 function sheet(n){
   const s=STUDY.sections[n-1];
-  return `<section class="sheet"><div class="sh"><div><h3>${n}. ${s.title}</h3><small>Version ${set[n-1]} · My code: <span class="math">${code}</span></small></div><small>Scan to check<br>your work</small><figure class="qr">${qr(base+s.file+'.html?set='+code)}</figure></div>
-  ${paper(n).map(({q,p,k,o},i)=>`<div class="prob" style="--g:${o.g||1}"><div class="q"><b>${firstQ(n)+i}.</b><div>${o.cut?q.prompt.replace(o.cut,''):q.prompt}${o.add?(o.add[0]==='.'?'':' ')+o.add:''}</div></div>${o.after||''}${o.grid?`<div class="plot">${plotSVG({view:q.steps[0].view},[],false)}</div>`:''}<p class="ck">In the app: Part ${p}, Problem ${k}</p></div>`).join('')}</section>`;
+  return `<section class="sheet"><div class="sh"><div><h3>${n}. ${s.title}</h3><small>Version ${set[n-1]} · My code: <span class="math">${code}</span></small></div></div>
+  ${paper(n).map(({q,num,o})=>`<div class="prob" style="--g:${o.g||1}"><div class="q"><b>${num}.</b><div>${o.cut?q.prompt.replace(o.cut,''):q.prompt}${o.add?(o.add[0]==='.'?'':' ')+o.add:''}</div></div>${o.after||''}${o.grid?`<div class="plot">${plotSVG({view:q.steps[0].view},[],false)}</div>`:''}</div>`).join('')}</section>`;
 }
 function draw(){$('sheets').innerHTML=cover()+[...document.querySelectorAll('#pick input:checked')].map(x=>sheet(+x.value)).join('')}
 document.title=STUDY.title+' practice test';
