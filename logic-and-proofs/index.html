@@ -11,21 +11,13 @@
 <nav class="crumb"><a href="../index.html">← All tests</a></nav>
 <div class="wrap">
   <header class="top"><div><h1 id="title"></h1><p class="sub" id="unit"></p></div></header>
-  <p class="lead">Pick the section you need for your retake. Your work saves on this device.</p>
-  <ol class="secs" id="secs"></ol>
-  <div class="tools">
-    <section class="tool panel">
-      <h2>Paper practice test</h2>
-      <p>Print a blank test with the same questions you see in this app.</p>
-      <a class="btn" href="practice-test.html">Make my practice test</a>
-    </section>
-    <section class="tool panel">
-      <h2>My code</h2>
-      <p class="code" id="code"></p>
-      <form class="codeform" id="form"><input id="enter" aria-label="Enter a code" placeholder="Enter your code" autocapitalize="none" autocomplete="off" autocorrect="off" spellcheck="false"><button class="btn small" type="submit">Go</button></form>
-      <p class="msg" id="msg" role="status">Different problems than on your paper? Type in the code from your paper.</p>
-    </section>
+  <div class="codes">
+    <div class="codebox">My code: <b id="code"></b></div>
+    <form class="codebox" id="form"><label for="enter">New code</label><input id="enter" autocapitalize="none" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="go"></form>
   </div>
+  <p class="msg" id="msg" role="status"></p>
+  <ol class="secs" id="secs"></ol>
+  <a class="btn print" href="practice-test.html">Print practice test</a>
 </div>
 <script src="config.js"></script>
 <script src="../shared/codes.js"></script>
