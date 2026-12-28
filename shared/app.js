@@ -152,9 +152,9 @@ function mainHTML(q,i,open){
   if(!r.done&&r.sw>=3&&q.steps[r.step].type!=='explain') h+=`<div><button class="btn ghost small" type="button" data-act="reveal">Give me the answer to this step</button></div>`;
   const partLast=list[list.length-1]===i, [pd,pt]=partCounts(q.part), finished=r.done&&partLast&&pd===pt;
   const lastPart=q.part===PARTS.length-1;
-  if(r.done&&r.revealed) h+=`<div class="partdone again" role="status"><strong>Try this question again</strong><span>The app gave you an answer, so this question doesn’t count yet. Try it again on your own.</span><div><button class="btn small" type="button" data-act="redo">Try again</button></div></div>`;
-  if(finished) h+=`<div class="partdone" role="status"><strong>Question ${q.num} complete!</strong><span>${lastPart?'That’s every question in this section. Tap the button below to see your results.':`Next up: Question ${q.num+1}, ${esc(PARTS[q.part+1])}.`}</span></div>`;
-  h+=nav(r.done,!partLast?'Next problem':lastPart?'See my results':`Go to Question ${q.num+1}`,finished);
+  if(r.done&&r.revealed) h+=`<div class="partdone again" role="status"><strong>The app gave you an answer, so this question doesn’t count yet.</strong><div><button class="btn small" type="button" data-act="redo">Try again</button></div></div>`;
+  if(finished) h+=`<div class="partdone" role="status"><strong>Question ${q.num} complete!</strong></div>`;
+  h+=nav(r.done,!partLast?'Next problem':lastPart?'Results':`Go to Question ${q.num+1}`,finished);
   return h;
 }
 function nav(ok,label,pulse){
@@ -267,18 +267,14 @@ function reveal(){
 /* ---------- screens ---------- */
 function introHTML(){
   const started=Object.keys(st.rec).length>0;
-  return `<p class="eyebrow">${esc(APP.unit)}</p>
-  <h2>${APP.heading}</h2>
-  <p>Each question starts with a short lesson. Then you solve the problem one step at a time. If you get stuck, tap <b>Show me how</b> to see a similar problem solved.${APP.need?' '+APP.need:''}</p>
-  <ol class="plan">${APP.parts.map((p,pi)=>`<li><span class="k">Question ${firstQ(SECTION)+pi}</span><b>${esc(p.name)}</b></li>`).join('')}</ol>
-  <div class="row"><button class="btn" type="button" data-act="begin">${started?'Continue where I left off':'Start'}</button>
+  return `<div class="starts"><button class="btn" type="button" data-act="begin">${started?'Continue':'Start'}</button>
   <button class="btn ghost" type="button" data-act="again">Switch to version ${nextLetter(ver)}</button>
-  ${started?`<button class="btn ghost" type="button" data-act="reset">Erase this version and start over</button>`:''}</div>
-  <p class="muted" style="font-size:.9rem">You’re on version ${ver}. Switching saves your work on this version, but it changes your code.</p>`;
+  ${started?`<button class="btn ghost" type="button" data-act="reset">Start over</button>`:''}</div>
+  ${APP.need?`<p class="muted">${APP.need}</p>`:''}`;
 }
 function lessonHTML(s){
   const p=APP.parts[s.part-1];
-  return `<p class="eyebrow">Question ${s.num} · ${esc(p.name)}</p>${p.lesson}`+nav(true,'Start the question');
+  return `<p class="eyebrow">Question ${s.num} · ${esc(p.name)}</p>${p.lesson}`+nav(true,'Start');
 }
 function status(r){if(!r||!r.done) return ['','not finished']; if(r.revealed) return ['shown','answer shown, try again']; return r.wrong===0?['first','first try']:['hint',`correct after ${r.wrong} miss${r.wrong>1?'es':''}`]}
 function minutes(){const end=st.end||Date.now();return st.start?Math.max(1,Math.round((end-st.start)/60000)):0}
@@ -296,14 +292,14 @@ function resultsHTML(){
   return `<p class="eyebrow">Results · Section ${SECTION} · Version ${ver}</p>
   <h2>${esc(APP.title)}</h2>
   <p class="muted">${all?'Finished':'In progress'} ${when} · about ${minutes()} min</p>
-  ${left?`<div class="tip">You still have ${left} question${left>1?'s':''} left. <button class="btn small" type="button" data-go="${firstLeft}">Go to the next one</button></div>`:''}
+  ${left?`<div><button class="btn" type="button" data-go="${firstLeft}">Go to Question ${S[firstLeft].num}</button></div>`:''}
   <div class="stats">
    <div class="stat"><span class="v">${first}/${QIDX.length}</span><span class="l">Correct on the first try</span></div>
    <div class="stat"><span class="v">${hint}</span><span class="l">Correct after a hint</span></div>
    <div class="stat"><span class="v">${shown}</span><span class="l">Answers shown</span></div>
   </div>
   <div class="rparts">${parts}</div>
-  <div class="nav"><button class="btn ghost" type="button" data-act="back">Back</button><button class="btn ghost" type="button" data-act="again">Try version ${nextLetter(ver)}</button></div>`;
+  <div class="nav"><button class="btn ghost" type="button" data-act="back">Back</button><button class="btn ghost" type="button" data-act="again">Switch to version ${nextLetter(ver)}</button></div>`;
 }
 function render(){
   $('appTitle').textContent=`${SECTION}. ${APP.title}`; $('appSub').innerHTML=`Version ${ver} · Code <b class="math">${codeOf(set)}</b>`;
