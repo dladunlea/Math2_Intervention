@@ -39,11 +39,11 @@ function prob(x){return {label:x.say,prompt:`Write the statement in if-then form
   {type:'explain',minWords:8,text:x.always?'Explain why the converse is always true. Use the word <b>definition</b>.':'Explain why the converse is not always true. Use a <b>counterexample</b>.',sum:'Explain your answer.',sample:x.always?`The converse is always true. ${x.because}`:`The converse is not always true. Here is a counterexample: ${x.ce}`}]}}
 const APP={title:'If-Then and Converses',unit:STUDY.unit,heading:'Write if-then statements and converses, and decide if a converse is always true',
   parts:[
-  {name:'Everyday statement',
+  {name:'Everyday',
     lesson:`<h2>If-then statements and converses</h2><p>A <b>conditional statement</b> has two parts. The <b>hypothesis</b> is the “if” part. The <b>conclusion</b> is the “then” part.</p><p><b>Statement:</b> Having a library card lets you borrow books.</p>
       <ol class="worked"><li><b>If-then form:</b> If you have a library card, then you can borrow books.</li><li><b>Converse:</b> Switch the two parts. If you can borrow books, then you have a library card.</li><li><b>Is the converse always true?</b> No. You can borrow books from a friend.</li></ol>
       <p class="tip">A <b>counterexample</b> is one example that shows a statement is false. You need only one.</p>`,make:r=>[prob(fromList(LIFE,LIFEX,r))]},
-  {name:'Geometry statement',
+  {name:'Geometry',
     lesson:`<h2>Converses in geometry</h2><p>A true statement can have a <b>false converse</b>. Always check the converse by itself.</p><p><b>Statement:</b> An angle that measures 10° is less than a right angle.</p>
       <ol class="worked"><li><b>If-then form:</b> If an angle measures 10°, then it is less than a right angle.</li><li><b>Converse:</b> If an angle is less than a right angle, then it measures 10°.</li><li><b>Is the converse always true?</b> No. A 35° angle is less than a right angle, but it does not measure 10°.</li></ol>
       <p class="tip">If the statement is a <b>definition</b>, the converse is always true. Example: A triangle is a polygon with three sides. If a polygon has three sides, then it is a triangle.</p>`,make:r=>[prob(fromList(GEO,GEOX,r))]}]
