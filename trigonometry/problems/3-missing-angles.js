@@ -26,5 +26,5 @@ const APP={title:'Finding Missing Angles',unit:STUDY.unit,heading:'Use an invers
       <p class="tip">If your calculator shows an error, the fraction is upside down. The hypotenuse goes on the bottom.</p>`,
     make(r){return [prob(...fromList(HYP,HYPX,r,(a,b)=>a[0]===b[0]))]}}]
 };
-return APP;
+return withStacks(APP);
 })();

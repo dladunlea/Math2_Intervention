@@ -29,5 +29,5 @@ const APP={title:'Solving Right Triangles',unit:STUDY.unit,heading:'Find every m
       <p>In right △ABC, AC = 3 and BC = 6.</p><ol class="worked"><li><b>Find the hypotenuse.</b> Use the Pythagorean Theorem. ${M('AB = √(3² + 6²) = √45 ≈ 6.71')}</li><li><b>Find one acute angle.</b> From angle B, AC is opposite and BC is adjacent. ${M('m∠CBA = tan⁻¹(3 ÷ 6) ≈ 26.57°')}</li><li><b>Find the other acute angle.</b> ${M('m∠CAB = 90° − 26.57° = 63.43°')}</li></ol>`,
     make:r=>[two(fromList(TWO,TWOX,r))]}]
 };
-return APP;
+return withStacks(APP);
 })();

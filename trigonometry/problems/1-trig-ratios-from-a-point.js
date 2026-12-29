@@ -33,5 +33,5 @@ const APP={title:'Trig Ratios from a Point',unit:STUDY.unit,heading:'Use a point
     make(r){const [x,y]=fromList(LIST,EX,r), a=INV.tan(y/x);return [{shared:sh(x,y),label:'The angle θ',prompt:'Find the measure of angle θ.',figure:()=>FIG(ptSVG(x,y,{tri:true})),final:`θ ${EQ(a)}°`,
       steps:inverseSteps('tan',y,x,'θ',`The opposite side is ${y} and the adjacent side is ${x}`)}]}}]
 };
-return APP;
+return withStacks(APP);
 })();

@@ -52,5 +52,5 @@ const APP={title:'Angle of Elevation',unit:STUDY.unit,heading:'Draw a right tria
         mc(`The ${c.s} is the <b>slanted</b> side. The height goes straight up. Which triangle matches the problem?`,'Draw the triangle.',[[pic(0,c.A,{hyp:ft,vert:'x'}),`Right. The ${c.s} is the hypotenuse, and the height is opposite the ${c.A}° angle.`],[pic(0,c.A,{base:ft,vert:'x'}),`The ${c.s} is the slanted side. It is not flat on the ground.`],[pic(0,c.A,{hyp:ft,vert:'x'},'Q'),'The angle is at the bottom, next to the ground.']],{cols:2}),
         equationStep(p),isolateStep(p),calcStep(p)]}]}}]
 };
-return APP;
+return withStacks(APP);
 })();

@@ -26,5 +26,5 @@ const APP={title:'Finding Missing Sides',unit:STUDY.unit,heading:'Use sine, cosi
       <p class="tip">Check your answer. The hypotenuse must be the longest side.</p>`,
     make:r=>[prob(fromList(BOT,BOTX,r,same),false)]}]
 };
-return APP;
+return withStacks(APP);
 })();

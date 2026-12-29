@@ -139,3 +139,17 @@ function ptSVG(x,y,o={}){
   return `<svg class="tri" viewBox="0 0 ${W} ${W}" role="img" aria-label="Point (${N(x)}, ${N(y)}) on the coordinate plane">${g}</svg>`;
 }
 
+
+/* ---------- stacked fractions ----------
+   Write a ÷ b in any lesson, step or hint, and it shows as a stacked fraction.
+   After the word "Type" it stays as ÷, because that is what students press on the calculator. */
+const PIECE='(?:(?:sin|cos|tan)\\(\\d+(?:\\.\\d+)?°?\\)|\\d+(?:\\.\\d+)?|[a-z]+)', DIV=new RegExp(`(${PIECE}) ÷ (${PIECE})(\\)?[.,]?)( <b>)?`,'g');
+const stack=s=>s.replace(/<b>(Sine|Cosine|Tangent)<\/b> = [a-z]+ ÷ [a-z]+\. ?/g,(m,w,at)=>`<span style="white-space:nowrap">${m.replace(/\. ?$/,'')}</span>${s.startsWith('<b>',at+m.length)?'&emsp;':''} `).replace(DIV,(all,a,b,end,bold,at)=>/Type (<span class="math">)?([a-z]+⁻¹\()?$/.test(s.slice(0,at))?all:end==='.'&&bold?SF(a,b)+'&emsp;<b>':`<span style="white-space:nowrap">${SF(a,b)}${end}</span>${bold||''}`);
+function stackAll(x){
+  if(typeof x==='string') return stack(x);
+  if(Array.isArray(x)) return x.map(stackAll);
+  if(x&&typeof x==='object') return Object.fromEntries(Object.entries(x).map(([k,v])=>[k,k==='check'?a=>stackAll(v(a)):stackAll(v)]));
+  return x;
+}
+/* used at the end of each section's file */
+const withStacks=app=>({...app,parts:app.parts.map(p=>({...p,lesson:stack(p.lesson),make:r=>p.make(r).map(stackAll)}))});
