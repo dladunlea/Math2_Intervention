@@ -330,3 +330,8 @@ table.proof td.got{background:var(--good-soft)}
 @media (max-width:560px){.codes{grid-template-columns:minmax(0,1fr)}}
 .home .crumb{max-width:760px}
 .home .secs.many{gap:6px}.home .secs.many a{padding:6px 18px}
+.math .sfr,.tpl .sfr{font-size:.95em}
+.sfr{white-space:nowrap;align-items:stretch}
+.aml b .sfr,.am b .sfr,.ans .sfr{font-size:.92em}
+.aml .sfr{display:inline-flex}.aml .sfr>span{text-align:center}
+.am .ans{font-family:var(--f-mono)}

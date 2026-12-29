@@ -125,3 +125,25 @@ function parseProb(s){
 }
 /* a fraction must be equal. A decimal can be rounded to the nearest hundredth or closer */
 function probOK(p,a){return near(p.v,a)||(!p.frac&&p.dec>=2&&Math.abs(p.v-a)<=.0051&&!(a===0))}
+
+/* ---------- stacked fractions ----------
+   After a page is drawn, 3/20 and a ÷ b become stacked fractions.
+   They stay flat after the word "type", because that is how students enter them. */
+const UP=(()=>{
+  const paren='\\((?:[^()]|\\([^()]*\\))*\\)', word='[a-z]+(?:\\([^()]*\\))?', num='−?\\d+(?:,\\d{3})*(?:\\.\\d+)?(?:[a-z]²?)?', piece=`(?:${paren}|${num}|${word})`;
+  return new RegExp(`(the number in (?:the event|both)|${piece}) ÷ (the grand total|${piece})|(\\d+)/(\\d+)(?![\\d/])`,'g')})();
+function stackFractions(root){
+  const walk=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>/÷|\d\/\d/.test(n.data)&&!n.parentElement.closest('svg,textarea,blockquote,.stat,.sfr,.msg')?1:2}), nodes=[]; while(walk.nextNode()) nodes.push(walk.currentNode);
+  const bare=x=>x[0]==='('&&x.endsWith(')')?x.slice(1,-1):x;
+  for(const n of nodes){
+    const box=n.parentElement.closest('p,li,td,button,.tpl,.final,div')||root, before=document.createRange(); before.setStart(box,0); before.setEnd(n,0); const lead=before.toString();
+    const out=document.createDocumentFragment(); let last=0;
+    for(const m of n.data.matchAll(UP)){
+      if(/\btype\b[^.?!]*$/i.test(lead+n.data.slice(0,m.index))) continue;
+      const a=bare(m[1]||m[3]), b=bare(m[2]||m[4]), f=document.createElement('span'), end=(n.data.slice(m.index+m[0].length).match(/^[).,°]+/)||[''])[0];
+      out.append(n.data.slice(last,m.index)); f.style.whiteSpace='nowrap'; f.innerHTML=SF('',''); const s=f.firstChild; s.setAttribute('role','img'); s.setAttribute('aria-label',`${a} over ${b}`); s.children[0].textContent=a; s.children[1].textContent=b;
+      f.append(end); out.append(f); last=m.index+m[0].length+end.length;
+    }
+    if(last){out.append(n.data.slice(last)); n.replaceWith(out)}
+  }
+}

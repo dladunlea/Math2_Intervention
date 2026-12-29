@@ -22,7 +22,7 @@ function sheet(n){
   return `<section class="sheet"><div class="sh"><div><h3>${n}. ${s.title}</h3><small>Version ${set[n-1]} · My code: <span class="math">${code}</span></small></div>${STUDY.note?`<small>${STUDY.note}</small>`:''}</div>
   ${paper(n)[0].q.paperShared||paper(n)[0].q.shared||''}${paper(n).map(({q,num,o})=>`<div class="prob" style="--g:${o.g||1}"><div class="q"><b>${num}.</b><div>${q.paper||(o.cut?q.prompt.replace(o.cut,''):q.prompt)}${o.add?(o.add[0]==='.'?'':' ')+o.add:''}</div></div>${q.paperHTML?q.paperHTML:q.paperFig?`<div class="draw">${ASK(q.asks||[])}${q.paperFig}</div>`:o.square?`<div class="draw">${ASK(q.asks)}<div class="sq"></div></div>`:q.asks?`<div class="askbox${o.two?' two':''}">${ASK(q.asks)}</div>`:(o.after||'')}${o.grid?`<div class="plot">${plotSVG({view:q.steps[0].view},[],false)}</div>`:''}</div>`).join('')}</section>`;
 }
-function draw(){$('sheets').innerHTML=cover()+[...document.querySelectorAll('#pick input:checked')].map(x=>sheet(+x.value)).join('')}
+function draw(){$('sheets').innerHTML=cover()+[...document.querySelectorAll('#pick input:checked')].map(x=>sheet(+x.value)).join(''); stackFractions($('sheets'))}
 document.title=STUDY.title+' practice test';
 $('sub').innerHTML=`Code <b class="math">${code}</b>`;
 $('pick').innerHTML=STUDY.sections.map((s,i)=>`<li><label><input type="checkbox" value="${i+1}" checked>${i+1}. ${s.title}</label></li>`).join('');

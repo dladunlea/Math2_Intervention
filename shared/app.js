@@ -66,9 +66,9 @@ function boxHTML(s,idx,vals,dis,bad){
 }
 /* probability area model: columns are the first event, rows are the second */
 const AREAPOS=['yy','ny','yn','nn'];
-function areaHTML(s,vals,dis,bad){
+function areaHTML(s,vals,dis,bad,solved){
   const [p,q]=s.p, w=x=>Math.max(30,Math.min(70,x*100)), cell=k=>{const j=AREAPOS.indexOf(k), v=vals&&vals[j]!=null?vals[j]:'', no=!dis&&bad&&bad.includes(j);
-    return `<div class="am ${k}${no?' no':''}"><input class="in" data-k="${j}" autocomplete="off" spellcheck="false" aria-label="Area" value="${esc(v)}" ${dis?'disabled':''}></div>`};
+    return solved?`<div class="am ${k}">${ANS(v)}</div>`:`<div class="am ${k}${no?' no':''}"><input class="in" data-k="${j}" autocomplete="off" spellcheck="false" aria-label="Area" value="${esc(v)}" ${dis?'disabled':''}></div>`};
   const lab=(e,k)=>`<span>${k?e.no:e.yes}<b>${k?e.fq:e.fp}</b></span>`;
   return `<div class="amodel" style="grid-template-columns:auto ${w(p)}fr ${100-w(p)}fr;grid-template-rows:auto auto ${Math.round(w(q)*2.4)}px ${Math.round((100-w(q))*2.4)}px">
     <div></div><div class="amt">${s.A.title}</div><div></div><div class="aml">${lab(s.A,0)}</div><div class="aml">${lab(s.A,1)}</div>
@@ -113,7 +113,7 @@ function solvedHTML(s){
   if(s.type==='explain') return `<p class="ansline">${s.sample}</p>`;
   if(s.type==='choice') return `<p class="ansline">${s.options[s.correct].t}</p><p class="why">${s.options[s.correct].why.replace(/^(Right|Yes)[.:]\s*/,'')}</p>`;
   let h='';
-  if(s.type==='area') h=areaHTML(s,AREAPOS.map(p=>s.want[p].f),true);
+  if(s.type==='area') h=areaHTML(s,AREAPOS.map(p=>s.want[p].f),true,null,true);
   else if(s.type==='box'){
     const v=p=>s.given[p]!=null?s.given[p]:ANS((p==='top1'||p==='side1')&&s.want[p].c>0?'+'+fmtTerm(s.want[p].c,s.want[p].d):fmtTerm(s.want[p].c,s.want[p].d));
     const c=p=>`<div class="cell${s.mid&&s.mid.includes(p)?' mid':''}">${v(p)}</div>`, l=p=>`<div class="lab">${v(p)}</div>`;
@@ -309,6 +309,7 @@ function render(){
   else if(s.kind==='lesson'){card.innerHTML=lessonHTML(s); const lp=APP.parts[s.part-1]; if(lp.init) lp.init(card)}
   else if(s.kind==='results') card.innerHTML=resultsHTML();
   else card.innerHTML=qHTML(s,st.i);
+  stackFractions(card);
   document.body.classList.toggle('wide',s.kind==='q'&&!!HOW[st.i]);
   const col=card.querySelector('.how-col'), now=col&&col.querySelector('.hs.now'); if(now) col.scrollTop=now.offsetTop-col.querySelector('.how-top').offsetHeight-8;
   const f=card.querySelector('.step.active [data-pos]:placeholder-shown, .step.active .in, .step.active textarea, .step.active .ch');
