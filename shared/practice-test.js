@@ -5,7 +5,7 @@ const qr=url=>{const q=qrcode(0,'M'); q.addData(url); q.make(); return q.createS
 const paper=n=>questionsFor(n,set[n-1]);
 function cover(){
   return `<section class="sheet">
-    <div class="who"><span>Name</span><span>Period</span><span>Date</span></div>
+    <div class="who" style="grid-template-columns:2.4fr 1.7fr 1.2fr"><span>Name</span><span>Teacher</span><span>Date</span></div>
     <div class="cover-top"><div><h2>${STUDY.title}</h2><p>${STUDY.unit.split(' ')[0]} practice test</p>
       <div class="bigcode" style="margin-top:.12in"><span>My code</span><b>${code}</b></div></div>
       <figure class="qr">${qr(base+'?set='+code)}<figcaption>Scan to open my study app</figcaption></figure></div>
